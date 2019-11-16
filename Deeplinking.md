@@ -1,4 +1,4 @@
-# Deeplinking schemes supported in BLueWwallet
+# Deeplinking schemes supported in BlueWallet
 
 
 ## scheme: `bluewallet`
