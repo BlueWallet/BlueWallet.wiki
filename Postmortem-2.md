@@ -9,7 +9,7 @@ For at least 3 users BW derived incorrect addresses that are now unspendable
 **Root cause:**
 
 At least several users used old (and never before used) paper wallets to import wallet in BlueWallet.
-Because wallets had no prior transactions (otherwise BW would have imported them as legacy), BW tried to import WIF as p2sh SegWit single-address wallets, which is incorrect as per segwit spec (https://bitcoincore.org/en/segwit_wallet_dev/).
+Because wallets had no prior transactions (otherwise BW would have imported them as legacy), BW tried to import WIF as p2sh SegWit single-address wallets, which is incorrect as per segwit spec (https://bitcoincore.org/en/segwit_wallet_dev/, uncompressed pubkeys are not allowed).
 This led to deriving incorrect address for that WIF. Any funds sent to this address are basically stuck there forever.
 
 **Why did it happen?**
