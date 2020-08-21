@@ -45,3 +45,14 @@ tap notification bubble), and re-fetch relevant wallet. TBH I dont know how to t
 * When user is on `receive` screen, he just showed (or sent) QR to someone, and awaiting payment. If payment happens, user wont know.
 I think we should just periodically check this receive address by timer and change screen if we see some movement there. Braind dead simple
 and no subscription/notification complexity involved. 
+
+# Why refresh is no simple matter
+
+Because we don't have a kind of backend where we could set a goal of every response be, say, 200ms, and always know that hitting backend is a cheap operation and always refresh everything every chance we have. Instead we have electrum servers which might be slow to respond.
+Especially when user has many addresses in hierarchy - when we fetch balance we check every single one of them in case some old address was reused. If user has a phat wallet with thousands of txs balance fetch could easy take like 10sec. Imagine if user has several such wallets,
+those times stack. Even worse if user uses EPS or Electrs which do not support batching yet. That means BW goes address after address, which
+in my tests could take minutes (just to check all addresses and make sure we don't need to fetch transactions).
+
+And if we do need to fetch transactions - sometimes single transaction can take like 500Kb (batched exchange withdrawal) which is a lot for javascript to digest at once.
+
+Thats why current refresh mechanism is very cautious to not hang whole app.
