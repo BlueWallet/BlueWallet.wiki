@@ -14,6 +14,21 @@ Params:
 Example: `bluewallet:openlappbrowser?url=https%3A%2F%2Fsat2.io%2F`
 
 
+### action `setlndhuburl`
+
+Params:
+* `url` - urlencoded URL for LNDHub, for example `https://lndhub.herokuapp.com`
+
+Example: `bluewallet:setlndhuburl?url=https%3A%2F%2Flndhub.herokuapp.com`
+
+
+### action `setelectrumserver`
+
+Params:
+* `server` - urlencoded server string in format host:port:type
+
+Example: `setelectrumserver?server=electrum1.bluewallet.io%3A443%3As`
+
 ### safello flow
 
 we redirect user to `https://app.safello.com/sdk/quickbuy.html?appId=TOKEN&theme=bluewallet&layout=app&address=ADDRESS`
