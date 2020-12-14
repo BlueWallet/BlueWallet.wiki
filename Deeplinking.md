@@ -27,7 +27,7 @@ Example: `bluewallet:setlndhuburl?url=https%3A%2F%2Flndhub.herokuapp.com`
 Params:
 * `server` - urlencoded server string in format host:port:type
 
-Example: `setelectrumserver?server=electrum1.bluewallet.io%3A443%3As`
+Example: `bluewallet:setelectrumserver?server=electrum1.bluewallet.io%3A443%3As`
 
 ### safello flow
 
