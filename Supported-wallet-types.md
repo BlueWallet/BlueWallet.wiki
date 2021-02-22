@@ -16,4 +16,21 @@ Wallet types supported (via import procedure) are:
 
 ## Import procedure
 
-TODO
+BlueWallet will do its best to determine the correct wallet type. This usually means trying to unwrap every possible wallet type from provided backup
+and check if there are any transactions there. This is a CPU costly and time-consuming procedure, dependant on the stable network (to query electrum server).
+In case no transactions were found - BIP39-compliant seed will default to be imported as `BIP84`, WIF - as single-address wrapped segwit (not BIP39 nor WIF don't carry any information about what wallet type is this).
+
+Exceptions are Electrum's BIP32 & Aezeed mnemonic seeds which are actually carrying hints about wallet type.
+
+Typos in mnemonic seeds wordlist are NOT yet tolerated
+
+
+
+
+## Related
+
+* BIP39 seed extension support https://github.com/BlueWallet/BlueWallet/issues/2212
+* Mnemonic phrase correction (better seed import) https://github.com/BlueWallet/BlueWallet/issues/1285
+* HD wallet accounts support https://github.com/BlueWallet/BlueWallet/issues/624
+
+
