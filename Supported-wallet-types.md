@@ -25,6 +25,10 @@ Exceptions are Electrum's BIP32 & Aezeed mnemonic seeds which are actually carry
 Typos in mnemonic seeds wordlist are NOT yet tolerated
 
 
+## Features support
+
+Currently, only `BIP84` wallet type support all implemented features.
+Other wallet types (except watch-only) support at least `send`, `flexible fees` and `sendMAX`
 
 
 ## Related
