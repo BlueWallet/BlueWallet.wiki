@@ -6,6 +6,7 @@ GLaDOS is a bot that:
 * *  ALL who is requested to review approves, even if its only one
 * * GLaDOS checks for e2e tests to pass, at least one of 2 runs has to pass: e2e on GA or e2e on Travis; that's the way to combat tests flakiness
 * * same for integration tests (they are duplicated on GA and on Circleci), but they are less flaky
+* * there is no "WIP" or "DO NOT MERGE" tag
 
 GLaDOS doesn't work for PRs from external contributors (pull requests from forked repos/from users who are not added to BW repo) because the majority of tests don't run in that case as a security measure (environment variables are not injected, android signing keys are not provided etc)
 
