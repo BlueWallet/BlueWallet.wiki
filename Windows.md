@@ -1,106 +1,106 @@
-A page to post the latest updates on the progress on BlueWallet for Windows
+A page to post the latest updates on the progress on BlueWallet for Windows. The status of each dependency will be next to it. 
 
-*     "@babel/preset-env": "7.12.1",
-*     "@react-native-async-storage/async-storage": "1.15.4",
+*     "@babel/preset-env":
+*     "@react-native-async-storage/async-storage": **WORKS**
 *     "@react-native-clipboard/clipboard": **WORKS**
-*     "@react-native-community/blur": "3.6.0",
-*     "@react-native-community/masked-view": "0.1.11",
-*     "@react-native-community/push-notification-ios": "1.8.0",
-*     "@react-navigation/drawer": "5.12.5",
-*     "@react-navigation/native": "5.9.4",
-*     "@react-navigation/stack": "5.14.5",
-*     "@remobile/react-native-qrcode-local-image": "https://github.com/BlueWallet/react-native-qrcode-local-image",
-*     "@sentry/react-native": "2.5.0-beta.1",
-*     "aez": "1.0.1",
-*     "amplitude-js": "7.4.4",
-*     "assert": "2.0.0",
-*     "base-x": "3.0.8",
-*     "bc-bech32": "file:blue_modules/bc-bech32",
-*     "bc-ur": "file:blue_modules/bc-ur",
-*     "bech32": "2.0.0",
-*     "bignumber.js": "9.0.1",
-*     "bip21": "2.0.3",
-*     "bip32": "2.0.6",
-*     "bip39": "3.0.4",
-*     "bitcoinjs-lib": "5.2.0",
-*     "bitcoinjs-message": "2.2.0",
-*     "bolt11": "1.3.1",
-*     "buffer": "6.0.3",
-*     "buffer-reverse": "1.0.1",
-*     "coinselect": "3.1.12",
-*     "crypto-js": "4.0.0",
-*     "dayjs": "1.10.4",
-*     "detox": "18.14.0",
-*     "ecurve": "1.0.6",
-*     "electrum-client": "https://github.com/BlueWallet/rn-electrum-client#99ebcc649d91a8dc39bea7964b02dd9ead464aa4",
-*     "electrum-mnemonic": "2.0.0",
-*     "events": "1.1.1",
-*     "frisbee": "3.1.4",
-*     "junderw-crc32c": "1.2.0",
-*     "lottie-ios": "3.1.9",
-*     "lottie-react-native": "4.0.2",
-*     "metro-react-native-babel-preset": "0.66.0",
-*     "path-browserify": "1.0.1",
-*     "payjoin-client": "1.0.0",
-*     "pbkdf2": "3.1.1",
-*     "process": "0.11.10",
-*     "prop-types": "15.7.2",
-*     "react": "16.13.1",
-*     "react-localization": "1.0.17",
+*     "@react-native-community/blur": 
+*     "@react-native-community/masked-view": 
+*     "@react-native-community/push-notification-ios": 
+*     "@react-navigation/drawer": 
+*     "@react-navigation/native":
+*     "@react-navigation/stack":
+*     "@remobile/react-native-qrcode-local-image":
+*     "@sentry/react-native":
+*     "aez":
+*     "amplitude-js":
+*     "assert": 
+*     "base-x": 
+*     "bc-bech32": 
+*     "bc-ur": 
+*     "bech32": 
+*     "bignumber.js": 
+*     "bip21": 
+*     "bip32": 
+*     "bip39": 
+*     "bitcoinjs-lib": 
+*     "bitcoinjs-message": 
+*     "bolt11": 
+*     "buffer": 
+*     "buffer-reverse": 
+*     "coinselect": 
+*     "crypto-js": 
+*     "dayjs":
+*     "detox": 
+*     "ecurve": 
+*     "electrum-client": 
+*     "electrum-mnemonic": 
+*     "events": 
+*     "frisbee": 
+*     "junderw-crc32c": 
+*     "lottie-ios": 
+*     "lottie-react-native": 
+*     "metro-react-native-babel-preset":
+*     "path-browserify": 
+*     "payjoin-client": 
+*     "pbkdf2": 
+*     "process":
+*     "prop-types": 
+*     "react": **WORKS**
+*     "react-localization":
 *     "react-native": **WORKS**
-*     "react-native-blue-crypto": "https://github.com/BlueWallet/react-native-blue-crypto",
+*     "react-native-blue-crypto":
 *     "react-native-camera":  **WORKS**
-*     "react-native-crypto": "2.2.0",
-*     "react-native-default-preference": "1.4.3",
+*     "react-native-crypto": 
+*     "react-native-default-preference":
 *     "react-native-device-info":  **WORKS**
-*     "react-native-document-picker": "https://github.com/BlueWallet/react-native-document-picker#3684d4fcc2bc0b47c32be39024e4796004c3e428",
-*     "react-native-elements": "2.3.2",
-*     "react-native-fingerprint-scanner": "https://github.com/BlueWallet/react-native-fingerprint-scanner#ce644673681716335d786727bab998f7e632ab5e",
-*     "react-native-fs": "2.18.0",
-*     "react-native-gesture-handler": "1.10.3",
-*     "react-native-handoff": "https://github.com/marcosrdz/react-native-handoff#f5becc63f3e36bf2da1ed1fc60fc690323e73602",
-*     "react-native-haptic-feedback": "1.11.0",
-*     "react-native-idle-timer": "https://github.com/BlueWallet/react-native-idle-timer#8587876d68ab5920e79619726aeca9e672beaf2b",
-*     "react-native-image-picker": "3.8.0",
-*     "react-native-keychain": "7.0.0",
-*     "react-native-level-fs": "3.0.1",
-*     "react-native-linear-gradient": "2.5.6",
+*     "react-native-document-picker":
+*     "react-native-elements": 
+*     "react-native-fingerprint-scanner": 
+*     "react-native-fs": 
+*     "react-native-gesture-handler": 
+*     "react-native-handoff": 
+*     "react-native-haptic-feedback": 
+*     "react-native-idle-timer": 
+*     "react-native-image-picker": 
+*     "react-native-keychain": 
+*     "react-native-level-fs": 
+*     "react-native-linear-gradient": 
 *     "react-native-localize":  **WORKS**
-*     "react-native-modal": "11.10.0",
-*     "react-native-navigation-bar-color": "https://github.com/BlueWallet/react-native-navigation-bar-color#34e44b8f44e442133de9d35c35f2679d40982804",
-*     "react-native-obscure": "1.2.1",
-*     "react-native-passcode-auth": "https://github.com/BlueWallet/react-native-passcode-auth#a2ff977ba92b36f8d0a5567f59c05cc608e8bd12",
-*     "react-native-popup-menu-android": "1.0.3",
-*     "react-native-privacy-snapshot": "https://github.com/BlueWallet/react-native-privacy-snapshot#529e4627d93f67752a27e82a040ff7b64dca0783",
-*     "react-native-prompt-android": "https://github.com/BlueWallet/react-native-prompt-android#ed168d66fed556bc2ed07cf498770f058b78a376",
-*     "react-native-push-notification": "5.1.1",
-*     "react-native-qrcode-svg": "6.1.1",
-*     "react-native-quick-actions": "0.3.13",
-*     "react-native-randombytes": "3.6.1",
-*     "react-native-rate": "1.2.6",
-*     "react-native-reanimated": "2.1.0",
-*     "react-native-safe-area-context": "3.2.0",
-*     "react-native-screens": "2.18.1",
-*     "react-native-secure-key-store": "https://github.com/BlueWallet/react-native-secure-key-store#63ab38c9d382a819844a086a69cc204c46aa93f9",
+*     "react-native-modal": 
+*     "react-native-navigation-bar-color":
+*     "react-native-obscure": 
+*     "react-native-passcode-auth":
+*     "react-native-popup-menu-android": 
+*     "react-native-privacy-snapshot":
+*     "react-native-prompt-android": 
+*     "react-native-push-notification": 
+*     "react-native-qrcode-svg": 
+*     "react-native-quick-actions": 
+*     "react-native-randombytes": 
+*     "react-native-rate": 
+*     "react-native-reanimated": 
+*     "react-native-safe-area-context": 
+*     "react-native-screens": 
+*     "react-native-secure-key-store": 
 *     "react-native-share":  **WORKS**
-*     "react-native-snap-carousel": "3.9.1",
-*     "react-native-sortable-list": "0.0.24",
-*     "react-native-svg": "12.1.1",
-*     "react-native-tcp-socket": "3.7.1",
-*     "react-native-tooltip": "https://github.com/BlueWallet/react-native-tooltip#d369e7ece09e4dec73873f1cfeac83e9d35294a6",
-*     "react-native-tor": "0.1.7",
-*     "react-native-vector-icons": "7.1.0",
-*     "react-native-watch-connectivity": "1.0.3",
-*     "react-native-webview": "11.6.2",
-*     "react-native-widget-center": "https://github.com/BlueWallet/react-native-widget-center#e2e9a9038b76d096bf929a87105a97a0a7095001",
-*     "react-test-render": "1.1.2",
-*     "readable-stream": "3.6.0",
-*     "realm": "10.4.1",
-*     "rn-nodeify": "10.3.0",
-*     "scryptsy": "file:blue_modules/scryptsy",
-*     "secure-random": "1.1.2",
-*     "slip39": "file:blue_modules/slip39",
-*     "stream-browserify": "2.0.2",
-*     "url": "0.11.0",
-*     "util": "0.12.3",
-*     "wif": "2.0.6"
+*     "react-native-snap-carousel": "
+*     "react-native-sortable-list": 
+*     "react-native-svg": 
+*     "react-native-tcp-socket": 
+*     "react-native-tooltip": 
+*     "react-native-tor": 
+*     "react-native-vector-icons": 
+*     "react-native-watch-connectivity": 
+*     "react-native-webview": **WORKS**
+*     "react-native-widget-center":
+*     "react-test-render": 
+*     "readable-stream": 
+*     "realm": 
+*     "rn-nodeify": 
+*     "scryptsy": 
+*     "secure-random": 
+*     "slip39": 
+*     "stream-browserify": 
+*     "url": 
+*     "util": 
+*     "wif": 
