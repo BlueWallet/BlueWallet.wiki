@@ -14,3 +14,24 @@
 
 
 * electrum2.bluewallet.io:60001 TCP Electrs
+
+
+
+this is how you test electrum server from cli:
+----------------------------------------------
+
+tcp:
+
+`echo '{"id": 1, "method": "blockchain.scripthash.get_balance", "params": ["716decbe1660861c3d93906cb1d98ee68b154fd4d23aed9783859c1271b52a9c"]}' | timeout 2 nc electrum1.bluewallet.io  50001 -i 1`
+
+or check tip height:
+
+`echo '{"id": 1, "method": "blockchain.headers.subscribe", "params": []}' | timeout 2 nc electrum1.bluewallet.io  50001 -i 1`
+
+tls:
+
+`echo '{"id": 1, "method": "blockchain.scripthash.get_balance", "params": ["716decbe1660861c3d93906cb1d98ee68b154fd4d23aed9783859c1271b52a9c"]}' | timeout 2 openssl s_client -quiet  -connect electrum1.bluewallet.io:443 2>/dev/null`
+
+tor:
+
+`echo  -e -n '{"id": 1, "method": "blockchain.scripthash.get_balance", "params": ["716decbe1660861c3d93906cb1d98ee68b154fd4d23aed9783859c1271b52a9c"]}\n' | nc uqygrb7d5hi6dvs2cg4pg6gm2cnx6zxz6zn2q6xwet2ilb4c76wtwwad.onion 50001 -i 1 -x 127.0.0.1:9050`
