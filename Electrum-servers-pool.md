@@ -13,7 +13,7 @@
 ![image](https://user-images.githubusercontent.com/1913337/78460163-76f34000-76b6-11ea-8be8-13500e39e2ee.png)
 
 
-* electrum2.bluewallet.io:60001 TCP Electrs
+* electrum2.bluewallet.io:50777  TCP Electrs
 
 
 
