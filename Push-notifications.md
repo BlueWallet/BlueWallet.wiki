@@ -2,7 +2,7 @@
 
 * go to `settings->network->notifications` and tap 10 times on `Ground Control to Major Tom`
 * token info should appear. tap it to copy it in clipboard, and save it somewhere
-* open swagger editor of grondcontrol's openapi schema, if not moved should be here: https://editor.swagger.io/?url=https://raw.githubusercontent.com/BlueWallet/GroundControl/master/openapi.yaml
+* open swagger editor of groundcontrol's openapi schema, if not moved should be here: https://editor.swagger.io/?url=https://raw.githubusercontent.com/BlueWallet/GroundControl/master/openapi.yaml
 * in `Servers` dropdown choose production instance
 * scroll to `/enqueue` call and click it. click `Try it out`
 * put a valid json in text area and click `Execute`
