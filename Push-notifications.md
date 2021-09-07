@@ -12,7 +12,7 @@
 
 
 
-we have 4 pushtypes. an example of valid json for pushtype 1 woule be:
+we have 4 pushtypes. an example of valid json for pushtype 1 would be:
 
 ```
 {
