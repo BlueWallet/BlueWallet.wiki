@@ -1,8 +1,8 @@
 # Developer backdoors to help test & debug functionality
 
-* [ ] wallet -> details -> tap 10 times on 'transactions': exports walet internal state in json (without secret) - only BIP84
-* [ ] wallet -> details -> tap 10 times on 'transactions count': purges transactions from the wallet to help test fetch strategies - only BIP84 and HD-watchonly
+* wallet -> details -> tap 10 times on 'transactions': exports walet internal state in json (without secret) - only BIP84
+* wallet -> details -> tap 10 times on 'transactions count': purges transactions from the wallet to help test fetch strategies - only BIP84 and HD-watchonly
 
-* [ ] settings -> notifications -> tap 15 times on 'major tom to ground control': displays and allows to copypaste current token and list of unprocessed push notification payloads 
-* [ ] add wallet -> tap 15 times on 'bitcoin': UI for multisig creation
-* [ ] any scanQR camera screen -> tap 5 times on top left corner: display text input area to fake camera callback
+* settings -> notifications -> tap 15 times on 'major tom to ground control': displays and allows to copypaste current token and list of unprocessed push notification payloads 
+* ~add wallet -> tap 15 times on 'bitcoin': UI for multisig creation~
+* any scanQR camera screen -> tap 5 times on top left corner: display text input area to fake camera callback
