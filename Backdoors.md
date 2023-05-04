@@ -8,3 +8,7 @@
 * any scanQR camera screen -> tap 5 times on top left corner: display text input area to fake camera callback
 
 * Settings > General > Privacy. Tap "General" 10 times to disable Blur protection from screens such as Import and Export.
+
+* wallet -> details -> tap 10 times on 'Display on wallets list': shows BIP47 options (BIP84 wallets only)
+
+* create wallet -> tap 10 times on 'lightning' button: shows  create LDK wallet option
