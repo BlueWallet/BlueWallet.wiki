@@ -11,4 +11,4 @@
 
 * wallet -> details -> tap 10 times on 'Display on wallets list': shows BIP47 options (BIP84 wallets only)
 
-* create wallet -> tap 10 times on 'lightning' button: shows  create LDK wallet option
+* add wallet -> import -> tap 5 times on explanation text at the top: shows direct wallet import screen (bypasses discovery process for faster import)
