@@ -139,6 +139,8 @@ A push to `master` also triggers the workflow and TestFlight uploads. To start a
 
 **Catalyst-specific:** The workflow tests the Share extension, builds an Apple-silicon Catalyst archive, packages the signed app as a `.pkg`, and uploads it to TestFlight. The build also creates a DMG, but the TestFlight upload uses the signed package.
 
+**Distributable DMG:** The current workflow does not produce a notarized DMG for direct distribution. To make one, manually compile and archive the Catalyst app, sign, notarize and export it using the appropriate Apple distribution credentials, then package the exported app using `npx create-dmg`. Confirm the resulting distribution meets the intended notarization requirements before sharing it. The workflow's build-time DMG is not a substitute for this manual distribution process.
+
 The iOS IPA and build logs and the Catalyst build logs are available as workflow artifacts for seven days. If a retry is rejected because its build number has been superseded, start a new run: push a PR commit or re-add the `testflight` label, or dispatch **Release** for `master`.
 
 </details>
