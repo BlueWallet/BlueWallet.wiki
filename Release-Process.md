@@ -103,20 +103,57 @@ bundle install
 <summary><strong>2. Update Apple signing assets — If needed</strong></summary>
 
 > [!NOTE]
-> **Optional:** Skip this step when submitting an existing TestFlight build. It is already signed, so you can select it in App Store Connect without refreshing signing assets. For a new build, update the assets if the required certificates or profiles are missing or expired.
+> **Optional:** An existing TestFlight build is already signed, so you can select it for submission without refreshing assets. Update assets when a new build needs certificates or provisioning profiles that are missing or expired.
 
-For a new build, the workflow retrieves signing assets from the Match repository in read-only mode. If the required certificates or profiles are missing or expired, update them before retrying the build:
+#### What the lane does
 
-```sh
-bundle exec fastlane update_apple_signing_assets
-```
+The `update_apple_signing_assets` lane uses Fastlane Match to synchronize Apple signing assets with the encrypted certificates Git repository. It runs Match with write access, requests renewal of expired certificates, and forces profile regeneration. It can therefore create or change assets in the Apple Developer account and certificates repository. CI builds normally retrieve those assets in **read-only** mode.
 
-Fastlane 2.240.0 or newer is required. The lane uses options or environment variables and prompts for missing values, including the certificates repository URL, Apple Developer team, Apple authentication, Match encryption password, and Git access token. It can update the Apple Developer account and the certificates repository. It creates a temporary keychain, refreshes signing assets, and deletes the keychain afterward.
+| Platform | Profile types | App identifiers |
+| --- | --- | --- |
+| iOS | Development, ad hoc, App Store | Main app, Stickers, Market Widget, Quick Look Preview, Quick Look Thumbnail |
+| Mac Catalyst | Development, App Store | Main app, Market Widget, Share extension |
 
-- **iOS:** refreshes development, ad hoc, and App Store assets for the main app, Stickers, Market Widget, Quick Look Preview, and Quick Look Thumbnail.
-- **Catalyst:** refreshes development and App Store assets for the main app, Market Widget, and Share extension. The App Store run also requests a Mac installer distribution certificate.
+The Catalyst App Store run also requests a Mac installer distribution certificate. The iOS list used by this lane does **not** include the Share extension.
 
-The lane attempts to configure the shared App Group for Quick Look Preview and Share. In a non-interactive environment it skips that step if legacy Apple session or password authentication is unavailable. The iOS profile list does not include the Share extension.
+Before running Match, the lane attempts to enable and associate the shared App Group `group.io.bluewallet.bluewallet` for Quick Look Preview and Share in the Apple Developer portal. In a non-interactive environment without `FASTLANE_SESSION` or `FASTLANE_PASSWORD`, it skips this synchronization and logs a warning. A missing App Group may need to be configured separately before creating an extension profile.
+
+#### Before you start
+
+On a Mac, you need:
+
+- A BlueWallet checkout, Ruby 3.4.13, Bundler, and Fastlane **2.240.0 or newer**. Run `bundle install` from the repository root.
+- Access to the Apple Developer team and the certificates Git repository, plus the Match repository encryption password and a Git access token or Base64 Git basic authorization.
+- Apple authentication: a Fastlane App Store Connect API-key JSON file, or an API key ID, issuer ID, and readable `.p8` key; alternatively, an Apple ID and a reusable session or password. Interactive Apple ID sign-in can require MFA.
+- The Apple Developer team ID if the Xcode project does not identify one unambiguously.
+
+#### Run the lane
+
+1. Open Terminal and change to the repository root:
+
+   ```sh
+   cd /path/to/BlueWallet
+   bundle install
+   bundle exec fastlane update_apple_signing_assets
+   ```
+
+2. Provide the certificates repository URL when prompted. The lane accepts a URL supplied as `git_url` or `GIT_URL`, and can extract an HTTPS URL pasted in Markdown format.
+3. Provide or select the **Apple Developer team ID** if needed. The lane uses the `team_id` option or `ITC_TEAM_ID`; otherwise it checks the Xcode project and may ask you to choose or enter one.
+4. Authenticate with Apple. The lane first checks for an API-key JSON file or API-key configuration. Without one, it uses an Apple ID; if no reusable session or password is available, an interactive run starts `spaceauth` and may ask you to complete MFA.
+5. Provide the **Match repository encryption password** and Git access token when prompted. With GitHub CLI installed, an interactive run may offer browser login to obtain a token; otherwise, enter the token manually.
+6. Let the lane finish all iOS and Catalyst profile types. Check for the final success message; if it fails, review the reported Apple authentication, repository access, signing, or App Group error before retrying.
+
+The lane creates and unlocks a temporary keychain for its Match runs and attempts to delete it on completion or failure. **It does not leave the imported identities in that temporary keychain for later manual use.** For a manual Catalyst DMG build, separately ensure the required signing certificates and private keys are available in the keychain of the Mac doing the build, along with any required profiles and notarization credentials.
+
+#### Configuration and non-interactive use
+
+The lane accepts options as well as environment variables. Relevant environment variables include `GIT_URL`, `ITC_TEAM_ID`, `MATCH_PASSWORD`, `GIT_ACCESS_TOKEN`, and optionally `KEYCHAIN_PASSWORD`; if no keychain password is supplied, the lane generates one. Apple API authentication can use `APPLE_API_KEY_PATH` pointing to a Fastlane API-key JSON file, or `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`, and `APPLE_API_KEY_PATH` pointing to a `.p8` file. Apple ID authentication uses `APPLE_ID` or `FASTLANE_USER`, with `FASTLANE_SESSION` or `FASTLANE_PASSWORD` as applicable.
+
+Provide all required values in non-interactive environments: prompts and browser sign-in are unavailable there. Keep credentials out of committed files and logs. The App Group synchronization has the additional legacy-authentication limitation described above.
+
+#### Verify the next build
+
+After a successful update, start a new **Release** workflow run for the intended commit and check the relevant iOS or Catalyst signing and build steps. The workflow reads the Match repository independently; a successful asset update does not itself build or upload an app.
 
 </details>
 
