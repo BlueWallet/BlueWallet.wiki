@@ -183,15 +183,35 @@ The lane does not create missing localizations. If no locale appears in the prop
 
 The lane updates notes; it does not select a build or submit the app for review.
 
-### 5. Submit and monitor — Mandatory
+### 5. Select the TestFlight build and submit — Mandatory
 
-1. In App Store Connect, open BlueWallet and select the intended iOS or macOS version.
-2. Confirm the version, release notes, and other required App Store information.
-3. Select the tested TestFlight build and verify its version and build number.
-4. Complete the required submission information, choose the release option, and submit for Apple review.
-5. Monitor the submission. If Apple requests changes or rejects it, resolve the issue and repeat the relevant build, notes, or submission steps. Release the approved version according to the option selected in App Store Connect.
+> [!IMPORTANT]
+> **Mandatory:** Select a tested build generated from the intended commit on `master`. Pull request and other branch builds can also appear in TestFlight; a matching version number or a recent upload does not prove that a build came from `master`.
 
-The GitHub workflow uploads builds to TestFlight; it does not submit them for App Store review.
+#### Identify and verify the master build
+
+1. In GitHub, open **Actions → Release** and find the successful run for the release commit on `master`. A push to `master` triggers this workflow; a manual run can also be used when it was run for the intended `master` commit.
+2. Open the run and verify the source branch and commit SHA in the run details. Compare the SHA with the intended commit on `master`. Do not use a PR run or a run from another branch as the production build.
+3. Check that the relevant upload job succeeded: **iOS TestFlight** for iOS, or **macOS Catalyst** for Catalyst. The job waits for TestFlight processing before reporting success.
+4. Record the app version and Apple build number from the workflow logs or outputs. For Catalyst, inspect the reusable workflow's **Build + Upload** job and its **Set shared Apple build number** step. For iOS, check the **iOS Build** job's marketing-version and build-number steps. Use the build number to distinguish this build from PR builds with the same version.
+5. In App Store Connect, open BlueWallet → **TestFlight**, select the appropriate platform, and find that version and build number. Confirm processing completed and test that exact build on the appropriate device. If the build or its source cannot be matched confidently to the `master` run, investigate or generate a new build from `master` before proceeding.
+
+The TestFlight build information may include a commit message. Use it as a useful cross-check, but verify the source in the GitHub Actions run; do not rely on the message alone to establish the branch.
+
+#### Select the build for review
+
+1. In App Store Connect, open BlueWallet and select the intended **iOS** or **macOS** App Store version. Confirm the version number and release notes.
+2. In the version page's **Build** section, choose the option to add or select a build. If a different build is already attached, use the available control to replace it.
+3. Choose the build with the exact version and build number verified in the previous section. Select the iOS build for an iOS submission or the Catalyst/macOS build for a macOS submission, then confirm the selection.
+4. Check the version page again to ensure the intended build is attached. Complete any required App Store information, choose the release option, and submit for Apple review.
+
+If the intended build is not offered, check that TestFlight processing has completed and that the selected App Store version and platform match the build. Resolve any App Store Connect requirements shown before continuing. Do not substitute an unverified PR or branch build.
+
+#### Monitor the submission
+
+Monitor the submission in App Store Connect. If Apple requests changes or rejects it, resolve the issue and repeat the relevant build, testing, notes, or submission steps. If a new build is required, verify that it comes from the intended `master` commit before selecting it. Release the approved version according to the option selected in App Store Connect.
+
+The GitHub workflow uploads builds to TestFlight; it does not select a build or submit it for App Store review.
 
 ## Google Play
 
