@@ -2,6 +2,64 @@
 
 This page covers the release workflow for iOS, Mac Catalyst, and Android. The [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) builds Android and iOS; eligible runs also upload iOS and Mac Catalyst builds to TestFlight. Publishing to an app store requires further action in the relevant store console.
 
+## How GitHub Actions and Fastlane build Apple apps
+
+<details>
+<summary><strong>View build workflow details</strong></summary>
+
+The workflow YAML controls **when and where** jobs run, passes the commit, build number, and credentials to them, and transfers artifacts between jobs. The [Fastfile](https://github.com/BlueWallet/BlueWallet/blob/master/fastlane/Fastfile) defines the lanes that install dependencies, configure signing, invoke Xcode, and upload builds. GitHub Actions calls those lanes with `bundle exec fastlane ...`.
+
+```mermaid
+flowchart TD
+  Trigger["Master push, eligible PR event, or manual run"] --> Plan["Release workflow: plan commit and build number"]
+  Plan --> IOS["iOS Build job"]
+  Plan --> Catalyst["macOS Catalyst reusable workflow"]
+  IOS --> IPA["Fastlane: install pods, set build number, install signing profiles, build IPA"]
+  IPA --> Artifact["GitHub Actions: save and transfer IPA artifact"]
+  Artifact --> IOSTF["Fastlane: upload IPA and wait for TestFlight processing"]
+  Catalyst --> MacBuild["Fastlane: install pods, set build number, sign and archive Catalyst app"]
+  MacBuild --> MacTF["Fastlane: verify signatures, package PKG, upload and wait for TestFlight"]
+  IOSTF --> Review["App Store Connect: select tested build and submit for review"]
+  MacTF --> Review
+```
+
+The diagram shows the upload path. A PR upload runs only when its event and `testflight` label meet the workflow conditions; an iOS build alone does not guarantee a TestFlight upload.
+
+#### Shared planning
+
+The [Release workflow YAML](https://github.com/BlueWallet/BlueWallet/blob/master/.github/workflows/build-ios-release-pullrequest.yml) starts on a push to `master`, supported PR events, or a manual dispatch. Its **Plan Release** job chooses the source commit and allocates build numbers. The Apple number is passed to both Apple builds; Android receives the related shared number. The workflow sets up runners and supplies credentials through GitHub secrets.
+
+#### iOS: YAML steps and Fastlane lanes
+
+| Workflow step | Fastlane lane or Actions operation | Result |
+| --- | --- | --- |
+| Install CocoaPods dependencies | `ios install_pods` | Installs the dependencies defined by the iOS Podfile. |
+| Set shared Apple build number | `ios increment_build_number_lane` | Writes `NEW_BUILD_NUMBER` to the Xcode project. |
+| Prepare signing | `ios create_temp_keychain`, then `ios setup_provisioning_profiles` | Creates a temporary keychain, retrieves App Store certificates and profiles from Match in read-only mode, and configures the project and export options for signing. |
+| Build app | `ios build_app_lane` | Invokes the Xcode build and exports a signed IPA; writes its path for the workflow. |
+| Transfer the IPA | GitHub Actions artifact upload and download | Saves `BlueWallet_IPA` in the build job and makes it available to the separate TestFlight job. |
+| Upload to TestFlight | `ios upload_to_testflight_lane` | Uploads the IPA using the App Store Connect API key and waits for processing. |
+| Clean up | `ios delete_temp_keychain` | Removes the temporary keychain, including after a build failure. |
+
+The iOS build job also attempts to upload source maps to Bugsnag and saves build logs. A successful PR TestFlight upload posts or updates a ready comment.
+
+#### Catalyst: YAML steps and Fastlane lanes
+
+For eligible events, the Release workflow calls the reusable [Mac Catalyst workflow](https://github.com/BlueWallet/BlueWallet/blob/master/.github/workflows/build-mac-catalyst.yml), passing the planned source commit and Apple build number.
+
+| Workflow step | Fastlane lane or Actions operation | Result |
+| --- | --- | --- |
+| Prepare and test | `ios install_pods` and an `xcodebuild test` command | Installs CocoaPods dependencies and runs Share extension tests. |
+| Set build number | `ios increment_build_number_lane` | Writes the passed Apple build number to the Xcode project. |
+| Prepare signing | GitHub Actions creates a keychain; `ios build_catalyst_app_lane` calls Match | Retrieves Catalyst App Store profiles and the installer certificate in read-only mode. |
+| Build archive | `ios build_catalyst_app_lane` | Builds the Catalyst archive, checks App Sandbox entitlements, creates a DMG, and exposes the archive path to the next step. |
+| Package and upload | `ios upload_catalyst_to_testflight` | Verifies the signed app and extensions, creates a signed `.pkg`, uploads it, and waits for TestFlight processing. |
+| Clean up | GitHub Actions removes the API key file and deletes the keychain | Removes temporary credentials; build logs are uploaded separately. |
+
+The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Both Apple paths stop at TestFlight; selecting the tested build and submitting it for review remain App Store Connect steps. The signing-assets and release-notes lanes described on this page are run separately; the Release workflow does not invoke them.
+
+</details>
+
 ## Apple release checklist
 
 > [!IMPORTANT]
@@ -189,61 +247,7 @@ The GitHub workflow uploads builds to TestFlight; it does not select a build or 
 
 </details>
 
-<details>
-<summary><strong>How GitHub Actions and Fastlane build Apple apps</strong></summary>
 
-The workflow YAML controls **when and where** jobs run, passes the commit, build number, and credentials to them, and transfers artifacts between jobs. The [Fastfile](https://github.com/BlueWallet/BlueWallet/blob/master/fastlane/Fastfile) defines the lanes that install dependencies, configure signing, invoke Xcode, and upload builds. GitHub Actions calls those lanes with `bundle exec fastlane ...`.
-
-```mermaid
-flowchart TD
-  Trigger["Master push, eligible PR event, or manual run"] --> Plan["Release workflow: plan commit and build number"]
-  Plan --> IOS["iOS Build job"]
-  Plan --> Catalyst["macOS Catalyst reusable workflow"]
-  IOS --> IPA["Fastlane: install pods, set build number, install signing profiles, build IPA"]
-  IPA --> Artifact["GitHub Actions: save and transfer IPA artifact"]
-  Artifact --> IOSTF["Fastlane: upload IPA and wait for TestFlight processing"]
-  Catalyst --> MacBuild["Fastlane: install pods, set build number, sign and archive Catalyst app"]
-  MacBuild --> MacTF["Fastlane: verify signatures, package PKG, upload and wait for TestFlight"]
-  IOSTF --> Review["App Store Connect: select tested build and submit for review"]
-  MacTF --> Review
-```
-
-The diagram shows the upload path. A PR upload runs only when its event and `testflight` label meet the workflow conditions; an iOS build alone does not guarantee a TestFlight upload.
-
-#### Shared planning
-
-The [Release workflow YAML](https://github.com/BlueWallet/BlueWallet/blob/master/.github/workflows/build-ios-release-pullrequest.yml) starts on a push to `master`, supported PR events, or a manual dispatch. Its **Plan Release** job chooses the source commit and allocates build numbers. The Apple number is passed to both Apple builds; Android receives the related shared number. The workflow sets up runners and supplies credentials through GitHub secrets.
-
-#### iOS: YAML steps and Fastlane lanes
-
-| Workflow step | Fastlane lane or Actions operation | Result |
-| --- | --- | --- |
-| Install CocoaPods dependencies | `ios install_pods` | Installs the dependencies defined by the iOS Podfile. |
-| Set shared Apple build number | `ios increment_build_number_lane` | Writes `NEW_BUILD_NUMBER` to the Xcode project. |
-| Prepare signing | `ios create_temp_keychain`, then `ios setup_provisioning_profiles` | Creates a temporary keychain, retrieves App Store certificates and profiles from Match in read-only mode, and configures the project and export options for signing. |
-| Build app | `ios build_app_lane` | Invokes the Xcode build and exports a signed IPA; writes its path for the workflow. |
-| Transfer the IPA | GitHub Actions artifact upload and download | Saves `BlueWallet_IPA` in the build job and makes it available to the separate TestFlight job. |
-| Upload to TestFlight | `ios upload_to_testflight_lane` | Uploads the IPA using the App Store Connect API key and waits for processing. |
-| Clean up | `ios delete_temp_keychain` | Removes the temporary keychain, including after a build failure. |
-
-The iOS build job also attempts to upload source maps to Bugsnag and saves build logs. A successful PR TestFlight upload posts or updates a ready comment.
-
-#### Catalyst: YAML steps and Fastlane lanes
-
-For eligible events, the Release workflow calls the reusable [Mac Catalyst workflow](https://github.com/BlueWallet/BlueWallet/blob/master/.github/workflows/build-mac-catalyst.yml), passing the planned source commit and Apple build number.
-
-| Workflow step | Fastlane lane or Actions operation | Result |
-| --- | --- | --- |
-| Prepare and test | `ios install_pods` and an `xcodebuild test` command | Installs CocoaPods dependencies and runs Share extension tests. |
-| Set build number | `ios increment_build_number_lane` | Writes the passed Apple build number to the Xcode project. |
-| Prepare signing | GitHub Actions creates a keychain; `ios build_catalyst_app_lane` calls Match | Retrieves Catalyst App Store profiles and the installer certificate in read-only mode. |
-| Build archive | `ios build_catalyst_app_lane` | Builds the Catalyst archive, checks App Sandbox entitlements, creates a DMG, and exposes the archive path to the next step. |
-| Package and upload | `ios upload_catalyst_to_testflight` | Verifies the signed app and extensions, creates a signed `.pkg`, uploads it, and waits for TestFlight processing. |
-| Clean up | GitHub Actions removes the API key file and deletes the keychain | Removes temporary credentials; build logs are uploaded separately. |
-
-The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Both Apple paths stop at TestFlight; selecting the tested build and submitting it for review remain App Store Connect steps. The signing-assets and release-notes lanes described on this page are run separately; the Release workflow does not invoke them.
-
-</details>
 
 ## Google Play
 
