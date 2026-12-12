@@ -2,7 +2,7 @@
 
 A guide to building, testing, and submitting BlueWallet for **iOS**, **Mac Catalyst**, and **Android**.
 
-[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Apple checklist](#-apple-release-checklist) · [GitHub release](#-github-release) · [Google Play](#-google-play)
+[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Apple checklist](#-apple-release-checklist) · [GitHub release](#-github-release) · [Homebrew](#-homebrew-mac) · [Google Play](#-google-play)
 
 > [!NOTE]
 > The workflow prepares builds; store submissions are completed separately in App Store Connect or Google Play Console.
@@ -370,6 +370,63 @@ Replace `vX.Y.Z` and `RELEASE_COMMIT_SHA` with the actual release version and co
 #### 4. Verify after publishing
 
 Open the published release and check its tag, title, notes, comparison link, and downloadable assets. Confirm the signatures still verify against the downloaded files. Then follow the post-publication version-bump guide above. A GitHub release does not itself publish the app to the Apple or Google stores.
+
+</details>
+
+
+## 🍺 Homebrew for Mac
+
+Update the Homebrew cask after publishing a verified Mac DMG to the GitHub release. An App Store or TestFlight release alone does not update Homebrew.
+
+<details>
+<summary><strong>📦 Update the BlueWallet Homebrew cask</strong></summary>
+
+The official [BlueWallet cask](https://github.com/Homebrew/homebrew-cask/blob/master/Casks/b/bluewallet.rb) is maintained in **Homebrew/homebrew-cask**, not the BlueWallet repository. It installs `BlueWallet.app` from a GitHub release DMG. Its livecheck looks across releases for a matching DMG because not every BlueWallet release includes one.
+
+#### 1. Publish and verify the DMG
+
+1. Build, sign, notarize, export, and package the Mac app using the manual Catalyst DMG process in the build guide above. Test the exported app and the DMG on a supported Mac.
+2. Attach the DMG and its detached signature to the GitHub release for the intended version. The current cask URL expects the exact filename `BlueWallet.X.Y.Z.dmg` under tag `vX.Y.Z`, for example `BlueWallet.8.0.2.dmg` under `v8.0.2`. If the naming or URL changes, the cask itself must be updated accordingly.
+3. Download the published DMG and verify it is the intended signed, notarized artifact. Verify its detached signature using the [BlueWallet PGP public key](https://bluewallet.io/pgp/) and the project's trusted signing-key fingerprint. Calculate its SHA-256:
+
+   ```sh
+   shasum -a 256 BlueWallet.X.Y.Z.dmg
+   ```
+
+   Use the checksum of the **published DMG** in the cask update. A `.sig` verifies a signature; it is not the SHA-256 value.
+
+#### 2. Check for an existing Homebrew update
+
+Check the [current cask](https://formulae.brew.sh/cask/bluewallet) and [Homebrew cask pull requests](https://github.com/Homebrew/homebrew-cask/pulls?q=is%3Apr+bluewallet). Homebrew may open an automatic update; if a suitable PR already exists, review its version, URL, and SHA-256 and follow its progress rather than opening a duplicate. Livecheck detection does not guarantee that a PR will be created or merged.
+
+#### 3. Open an update PR if needed
+
+On a Mac with Homebrew, GitHub authentication, and permission to create a fork and PR, follow [Homebrew's cask update instructions](https://docs.brew.sh/How-To-Open-a-Homebrew-Pull-Request#submit-a-new-version-of-an-existing-cask). Homebrew provides `brew bump-cask-pr` for this process:
+
+```sh
+brew update
+brew bump-cask-pr --version=X.Y.Z --sha256=SHA256_OF_PUBLISHED_DMG --dry-run bluewallet
+```
+
+Replace the placeholders and inspect the proposed change. When it is correct, rerun the same command without `--dry-run` to create the PR:
+
+```sh
+brew bump-cask-pr --version=X.Y.Z --sha256=SHA256_OF_PUBLISHED_DMG bluewallet
+```
+
+Check the PR updates the cask's version and checksum and that the resulting URL resolves to the exact published DMG. If the asset naming, architecture support, macOS requirements, or installation layout changed, review and update the cask accordingly rather than assuming a version-and-hash-only change is sufficient. Respond to Homebrew's checks and review; Homebrew maintainers control the merge.
+
+#### 4. Verify the published cask
+
+After the PR is merged and the updated metadata is available, run:
+
+```sh
+brew update
+brew info --cask bluewallet
+brew upgrade --cask bluewallet
+```
+
+On a test Mac without an existing Homebrew installation of BlueWallet, use `brew install --cask bluewallet` instead of `brew upgrade`. Check the reported version, launch the installed app, and verify it works. Avoid uninstalling or using `brew zap` as part of routine verification; the cask's zap configuration includes BlueWallet data directories.
 
 </details>
 
