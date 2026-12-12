@@ -2,7 +2,7 @@
 
 A guide to building, testing, and submitting BlueWallet for **iOS**, **Mac Catalyst**, and **Android**.
 
-[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Apple checklist](#-apple-release-checklist) · [Google Play](#-google-play)
+[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Apple checklist](#-apple-release-checklist) · [GitHub release](#-github-release) · [Google Play](#-google-play)
 
 > [!NOTE]
 > The workflow prepares builds; store submissions are completed separately in App Store Connect or Google Play Console.
@@ -306,7 +306,7 @@ The GitHub workflow uploads builds to TestFlight; it does not select a build or 
 <details>
 <summary><strong>6️⃣ After publication: bump the app version · Mandatory</strong></summary>
 
-After the release is **published**, prepare a version-bump change for the next release. Choose the next version according to the team's release plan; do not change the version of the build already submitted.
+After the release is **published** and its GitHub release is tagged at the intended release commit, prepare a version-bump change for the next release. Choose the next version according to the team's release plan; do not change the version of the build already submitted.
 
 1. Start a branch from the latest `master` and choose the next app version.
 2. Update `version` in `package.json` and keep the root package version entries in `package-lock.json` consistent.
@@ -316,6 +316,60 @@ After the release is **published**, prepare a version-bump change for the next r
 
 > [!NOTE]
 > A merge or push to `master` triggers the Release workflow, which can build and upload new TestFlight builds. Check the resulting run and distinguish its new version and build number from the release that was just published.
+
+</details>
+
+
+## 🏷️ GitHub release
+
+Create a GitHub release for the verified release commit, with release notes and the distribution files intended for that version. Tag the release commit **before** merging the next-version bump.
+
+<details>
+<summary><strong>📦 Create and publish a GitHub release</strong></summary>
+
+#### What previous releases look like
+
+Recent examples include [v8.0.4](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.4) and [v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2). They use a versioned release title, a **What’s Changed** list of pull requests, contributor credits where applicable, and a **Full Changelog** comparison link. Both include an Android APK and a detached `.sig` file; v8.0.2 also includes a DMG and its `.sig`. Assets vary by release. GitHub additionally provides source archives for the tag.
+
+Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag when generating notes: historical tags are not all named consistently (for example, `8.0.1` has no `v` prefix).
+
+#### 1. Confirm the release commit and assets
+
+1. Verify the version and the exact tested release commit on `master`. Use the release commit, not a later post-release version-bump commit. Confirm that the relevant store releases and testing are complete according to the release plan.
+2. In the corresponding **Release** workflow run, download the **signed-apk** artifact if the Android APK will be included. Verify its version, build number, and source commit against that run and test the artifact.
+3. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
+4. Prepare detached signatures with the project's authorized release-signing key for each distributed binary that requires one. For an OpenPGP key configured on the signing machine, an example command is:
+
+   ```sh
+   gpg --armor --detach-sign --output BlueWallet-VERSION.apk.sig BlueWallet-VERSION.apk
+   ```
+
+   Replace the example filenames with the actual artifact names; repeat for the DMG if applicable. Use the correct authorized key and verify each signature against the exact file before upload. The `.sig` files are separate from Android APK signing and Apple code signing/notarization.
+
+#### 2. Create the signed tag
+
+The repository's [contributing guide](https://github.com/BlueWallet/BlueWallet/blob/master/CONTRIBUTING.md#releases) documents signed release tags. On a checkout with the authorized signing key configured, fetch the latest commits and tags, then tag the verified release commit explicitly:
+
+```sh
+git fetch origin --tags
+git tag -s vX.Y.Z RELEASE_COMMIT_SHA -m "REL vX.Y.Z: RELEASE_COMMIT_SHA"
+git tag -v vX.Y.Z
+git push origin vX.Y.Z
+```
+
+Replace `vX.Y.Z` and `RELEASE_COMMIT_SHA` with the actual release version and commit. Check that the tag does not already exist and points to the intended commit. Push the specific release tag; avoid moving an existing published tag.
+
+#### 3. Draft the release on GitHub
+
+1. Open [BlueWallet releases](https://github.com/BlueWallet/BlueWallet/releases) and choose **Draft a new release**.
+2. Select the signed tag created above and confirm it points to the verified release commit. Set the title to the version, such as `vX.Y.Z`.
+3. Select **Generate release notes**. Choose the appropriate previous release tag and review the generated **What’s Changed**, contributor section, and full changelog link. Edit as needed to accurately describe the changes since that tag.
+4. Attach the verified APK and its `.sig`, and the verified DMG and its `.sig` if a DMG is being distributed. Check filenames, versions, signatures, and that each file corresponds to the intended release.
+5. Save a draft if anything still needs review. When ready, confirm whether this is a regular release or a prerelease, choose the appropriate setting, and publish.
+
+#### 4. Verify after publishing
+
+Open the published release and check its tag, title, notes, comparison link, and downloadable assets. Confirm the signatures still verify against the downloaded files. Then follow the post-publication version-bump guide above. A GitHub release does not itself publish the app to the Apple or Google stores.
 
 </details>
 
