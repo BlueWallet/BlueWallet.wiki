@@ -338,7 +338,7 @@ Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag w
 1. Verify the version and the exact tested release commit on `master`. Use the release commit, not a later post-release version-bump commit. Confirm that the relevant store releases and testing are complete according to the release plan.
 2. In the corresponding **Release** workflow run, download the **signed-apk** artifact if the Android APK will be included. Verify its version, build number, and source commit against that run and test the artifact.
 3. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
-4. Prepare detached signatures with the project's authorized release-signing key for each distributed binary that requires one. For an OpenPGP key configured on the signing machine, an example command is:
+4. Prepare detached signatures with the project's authorized release-signing key for each distributed binary that requires one. BlueWallet publishes its [maintainers’ PGP public key](https://bluewallet.io/pgp/); verify the signing key’s fingerprint against the project’s trusted release-signing instructions. For an OpenPGP key configured on the signing machine, an example command is:
 
    ```sh
    gpg --armor --detach-sign --output BlueWallet-VERSION.apk.sig BlueWallet-VERSION.apk
