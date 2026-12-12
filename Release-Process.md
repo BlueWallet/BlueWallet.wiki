@@ -17,16 +17,17 @@ From the repository root, install the Ruby dependencies:
 bundle install
 ```
 
-### 1. Prepare the release
+### 1. Prepare the release — Mandatory
 
 1. Review the changes and decide which commit and version to release.
 2. Check the marketing version in `ios/BlueWallet.xcodeproj` and the version in `package.json`. Keep them aligned with the intended release: the workflow reads the Xcode marketing version, while the release-notes lane uses `package.json` if it needs to create a version in App Store Connect.
 3. Prepare customer-facing release notes. The lane can use `release-notes.txt`, `fastlane/metadata/ios/en-US/release_notes.txt`, clipboard content, or manually entered text.
 4. For Catalyst, check macOS-specific behavior, including the Share extension and widget.
 
-### 2. Update Apple signing assets if needed
+### 2. Update Apple signing assets — If needed
 
-**This step is optional when submitting an existing TestFlight build.** That build is already signed; you can select it in App Store Connect without refreshing signing assets.
+> [!NOTE]
+> **Optional:** Skip this step when submitting an existing TestFlight build. It is already signed, so you can select it in App Store Connect without refreshing signing assets. For a new build, update the assets if the required certificates or profiles are missing or expired.
 
 For a new build, the workflow retrieves signing assets from the Match repository in read-only mode. If the required certificates or profiles are missing or expired, update them before retrying the build:
 
@@ -41,7 +42,10 @@ Fastlane 2.240.0 or newer is required. The lane uses options or environment vari
 
 The lane attempts to configure the shared App Group for Quick Look Preview and Share. In a non-interactive environment it skips that step if legacy Apple session or password authentication is unavailable. The iOS profile list does not include the Share extension.
 
-### 3. Build and test
+### 3. Build and test — Mandatory
+
+> [!IMPORTANT]
+> **Mandatory:** Test the exact build you intend to submit. Creating a new build is optional if the intended build is already available in TestFlight.
 
 If the intended build is already available in TestFlight, install and test it, then continue to release notes.
 
@@ -58,7 +62,10 @@ A push to `master` also triggers the workflow and TestFlight uploads. To start a
 
 The iOS IPA and build logs and the Catalyst build logs are available as workflow artifacts for seven days. If a retry is rejected because its build number has been superseded, start a new run: push a PR commit or re-add the `testflight` label, or dispatch **Release** for `master`.
 
-### 4. Update App Store release notes
+### 4. Update App Store release notes — Mandatory
+
+> [!IMPORTANT]
+> **Mandatory:** Update and verify the release notes for the version you intend to submit.
 
 The `release_notes` lane updates the “What’s New” text on an App Store Connect version. It supports both iOS and Mac Catalyst.
 
@@ -123,7 +130,7 @@ The lane does not create missing localizations. If no locale appears in the prop
 
 The lane updates notes; it does not select a build or submit the app for review.
 
-### 5. Submit and monitor
+### 5. Submit and monitor — Mandatory
 
 1. In App Store Connect, open BlueWallet and select the intended iOS or macOS version.
 2. Confirm the version, release notes, and other required App Store information.
@@ -134,6 +141,9 @@ The lane updates notes; it does not select a build or submit the app for review.
 The GitHub workflow uploads builds to TestFlight; it does not submit them for App Store review.
 
 ## Google Play
+
+> [!IMPORTANT]
+> **Mandatory:** Verify the release artifact and complete submission through the team’s Google Play Console process.
 
 The repository’s Release workflow builds and signs an Android APK. It does not document or automate publishing to Google Play.
 
