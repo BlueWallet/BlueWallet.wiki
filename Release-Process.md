@@ -1,11 +1,18 @@
 # Release process
 
-This page covers the release workflow for iOS, Mac Catalyst, and Android. The [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) builds Android and iOS; eligible runs also upload iOS and Mac Catalyst builds to TestFlight. Publishing to an app store requires further action in the relevant store console.
+A guide to building, testing, and submitting BlueWallet for **iOS**, **Mac Catalyst**, and **Android**.
 
-## How GitHub Actions and Fastlane build Apple apps
+[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Apple checklist](#-apple-release-checklist) · [Google Play](#-google-play)
+
+> [!NOTE]
+> The workflow prepares builds; store submissions are completed separately in App Store Connect or Google Play Console.
+
+## ⚙️ How Apple builds work
+
+GitHub Actions coordinates the build; Fastlane handles signing, Xcode builds, and TestFlight uploads.
 
 <details>
-<summary><strong>View build workflow details</strong></summary>
+<summary><strong>🔍 Explore the workflow and Fastlane lanes</strong></summary>
 
 The workflow YAML controls **when and where** jobs run, passes the commit, build number, and credentials to them, and transfers artifacts between jobs. The [Fastfile](https://github.com/BlueWallet/BlueWallet/blob/master/fastlane/Fastfile) defines the lanes that install dependencies, configure signing, invoke Xcode, and upload builds. GitHub Actions calls those lanes with `bundle exec fastlane ...`.
 
@@ -60,21 +67,27 @@ The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Bot
 
 </details>
 
-## Apple release checklist
+## 🍎 Apple release checklist
 
 > [!IMPORTANT]
-> **Submit a tested build from the intended `master` commit.** PR and branch builds can also appear in TestFlight. Match the version and build number to a successful `master` workflow run before submitting.
+> **Ship a tested build from the intended `master` commit.** Match its version and build number to a successful `master` workflow run. PR and branch builds can also appear in TestFlight.
 
-1. **Mandatory — Prepare:** Confirm the release commit and version; prepare customer-facing notes.
-2. **If needed — Refresh signing assets:** Do this only when a new build requires missing or expired certificates or profiles. An existing TestFlight build is already signed.
-3. **Mandatory — Test:** Install and test the exact iOS or Catalyst build intended for submission. Create a new build if needed.
-4. **Mandatory — Update release notes:** Run the release-notes lane and verify “What’s New” in App Store Connect.
-5. **Mandatory — Submit and monitor:** Verify the `master` build, select it on the correct App Store version, submit it for review, and monitor its status.
+Follow the steps in order. Open the matching guide below when you need more detail.
 
-Expand a section below for instructions. For Catalyst, follow the macOS-specific notes in the relevant sections.
+| Step | Action | Status |
+| --- | --- | --- |
+| 1 | **Prepare** the release commit, version, and notes | 🔴 Mandatory |
+| 2 | **Refresh signing assets** if a new build needs them | ⚪ If needed |
+| 3 | **Test** the exact iOS or Catalyst build to be submitted | 🔴 Mandatory |
+| 4 | **Update and verify** App Store release notes | 🔴 Mandatory |
+| 5 | **Select the verified `master` build**, submit, and monitor | 🔴 Mandatory |
+
+🔴 **Mandatory** means the step is required for the release. ⚪ **If needed** depends on the state of the signing assets. Catalyst-specific instructions are identified inside the guides.
+
+### 📖 Step-by-step guides
 
 <details>
-<summary><strong>Prerequisites</strong></summary>
+<summary><strong>📋 Before you begin · Access and tools</strong></summary>
 
 - Access to the BlueWallet repository and its GitHub Actions workflows.
 - Access to BlueWallet in App Store Connect, with permission to manage builds and submit releases.
@@ -90,7 +103,7 @@ bundle install
 </details>
 
 <details>
-<summary><strong>1. Prepare the release — Mandatory</strong></summary>
+<summary><strong>1️⃣ Prepare the release · Mandatory</strong></summary>
 
 1. Review the changes and decide which commit and version to release.
 2. Check the marketing version in `ios/BlueWallet.xcodeproj` and the version in `package.json`. Keep them aligned with the intended release: the workflow reads the Xcode marketing version, while the release-notes lane uses `package.json` if it needs to create a version in App Store Connect.
@@ -100,7 +113,7 @@ bundle install
 </details>
 
 <details>
-<summary><strong>2. Update Apple signing assets — If needed</strong></summary>
+<summary><strong>2️⃣ Refresh Apple signing assets · If needed</strong></summary>
 
 > [!NOTE]
 > **Optional:** An existing TestFlight build is already signed, so you can select it for submission without refreshing assets. Update assets when a new build needs certificates or provisioning profiles that are missing or expired.
@@ -158,7 +171,7 @@ After a successful update, start a new **Release** workflow run for the intended
 </details>
 
 <details>
-<summary><strong>3. Build and test — Mandatory</strong></summary>
+<summary><strong>3️⃣ Build and test · Mandatory</strong></summary>
 
 > [!IMPORTANT]
 > **Mandatory:** Test the exact build you intend to submit. Creating a new build is optional if the intended build is already available in TestFlight.
@@ -174,16 +187,16 @@ To build a pull request:
 
 A push to `master` also triggers the workflow and TestFlight uploads. To start a new run manually, choose **Actions → Release → Run workflow**. The workflow also builds Android and, for eligible events, Catalyst. Build numbers are allocated automatically.
 
-**Catalyst-specific:** The workflow tests the Share extension, builds an Apple-silicon Catalyst archive, packages the signed app as a `.pkg`, and uploads it to TestFlight. The build also creates a DMG, but the TestFlight upload uses the signed package.
+🖥️ **Catalyst-specific:** The workflow tests the Share extension, builds an Apple-silicon Catalyst archive, packages the signed app as a `.pkg`, and uploads it to TestFlight. The build also creates a DMG, but the TestFlight upload uses the signed package.
 
-**Distributable DMG:** The Mac used for this manual process must have the appropriate Apple signing certificates and their private keys installed in its keychain, along with any required provisioning profiles and access to Apple notarization credentials. The current workflow does not produce a notarized DMG for direct distribution. To make one, manually compile and archive the Catalyst app, sign, notarize and export it using the appropriate Apple distribution credentials, then package the exported app using `npx create-dmg`. Confirm the resulting distribution meets the intended notarization requirements before sharing it. The workflow's build-time DMG is not a substitute for this manual distribution process.
+📦 **Distributable DMG:** The Mac used for this manual process must have the appropriate Apple signing certificates and their private keys installed in its keychain, along with any required provisioning profiles and access to Apple notarization credentials. The current workflow does not produce a notarized DMG for direct distribution. To make one, manually compile and archive the Catalyst app, sign, notarize and export it using the appropriate Apple distribution credentials, then package the exported app using `npx create-dmg`. Confirm the resulting distribution meets the intended notarization requirements before sharing it. The workflow's build-time DMG is not a substitute for this manual distribution process.
 
 The iOS IPA and build logs and the Catalyst build logs are available as workflow artifacts for seven days. If a retry is rejected because its build number has been superseded, start a new run: push a PR commit or re-add the `testflight` label, or dispatch **Release** for `master`.
 
 </details>
 
 <details>
-<summary><strong>4. Update App Store release notes — Mandatory</strong></summary>
+<summary><strong>4️⃣ Update release notes · Mandatory</strong></summary>
 
 > [!IMPORTANT]
 > **Mandatory:** Update and verify the release notes for the version you intend to submit.
@@ -254,7 +267,7 @@ The lane updates notes; it does not select a build or submit the app for review.
 </details>
 
 <details>
-<summary><strong>5. Select the TestFlight build and submit — Mandatory</strong></summary>
+<summary><strong>5️⃣ Select the master build and submit · Mandatory</strong></summary>
 
 > [!IMPORTANT]
 > **Mandatory:** Select a tested build generated from the intended commit on `master`. Pull request and other branch builds can also appear in TestFlight; a matching version number or a recent upload does not prove that a build came from `master`.
@@ -288,13 +301,13 @@ The GitHub workflow uploads builds to TestFlight; it does not select a build or 
 
 
 
-## Google Play
+## 🤖 Google Play
 
 > [!IMPORTANT]
 > **Mandatory:** Verify the Android release artifact and complete submission through the team’s Google Play Console process.
 
 <details>
-<summary><strong>Android build and submission details</strong></summary>
+<summary><strong>🤖 Android build and submission guide</strong></summary>
 
 The repository’s Release workflow builds and signs an Android APK. It does not document or automate publishing to Google Play.
 
