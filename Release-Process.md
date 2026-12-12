@@ -81,6 +81,7 @@ Follow the steps in order. Open the matching guide below when you need more deta
 | 3 | **Test** the exact iOS or Catalyst build to be submitted | 🔴 Mandatory |
 | 4 | **Update and verify** App Store release notes | 🔴 Mandatory |
 | 5 | **Select the verified `master` build**, submit, and monitor | 🔴 Mandatory |
+| 6 | **After publication, bump the app version** for the next release | 🔴 Mandatory |
 
 🔴 **Mandatory** means the step is required for the release. ⚪ **If needed** depends on the state of the signing assets. Catalyst-specific instructions are identified inside the guides.
 
@@ -300,6 +301,23 @@ The GitHub workflow uploads builds to TestFlight; it does not select a build or 
 </details>
 
 
+
+
+<details>
+<summary><strong>6️⃣ After publication: bump the app version · Mandatory</strong></summary>
+
+After the release is **published**, prepare a version-bump change for the next release. Choose the next version according to the team's release plan; do not change the version of the build already submitted.
+
+1. Start a branch from the latest `master` and choose the next app version.
+2. Update `version` in `package.json` and keep the root package version entries in `package-lock.json` consistent.
+3. Update the app and shipping extension targets' `MARKETING_VERSION` settings in `ios/BlueWallet.xcodeproj/project.pbxproj` for their relevant build configurations. iOS and Catalyst use this Xcode project. Review each target rather than replacing every version blindly: some test targets can have independent version settings.
+4. If the shared release version also applies to Android, update `versionName` in `android/app/build.gradle` to match. The release workflow allocates build numbers separately; a marketing-version bump does not require manually assigning the next CI build number or Android `versionCode`.
+5. Review the diff to confirm the intended version is consistent across the affected files. Open a pull request, run the applicable checks, and merge it through the usual process.
+
+> [!NOTE]
+> A merge or push to `master` triggers the Release workflow, which can build and upload new TestFlight builds. Check the resulting run and distinguish its new version and build number from the release that was just published.
+
+</details>
 
 ## 🤖 Google Play
 
