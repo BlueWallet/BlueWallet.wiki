@@ -361,6 +361,10 @@ The repository’s Release workflow builds and signs an Android APK. It does not
 2. Download the **signed-apk** artifact and verify its version, build number, and behavior on an Android device.
 3. Follow the team’s Google Play Console release procedure for the intended track and verify that the artifact and store requirements are appropriate before submitting.
 
+#### Google Play release notes
+
+Google Play allows up to **500 Unicode characters per language** for release notes. Because of this limit, we usually select the most important user-facing changes rather than copying the full release notes. Keep each language’s notes within the limit and review them in Play Console before submission. See [Google Play’s release notes instructions](https://support.google.com/googleplay/android-developer/answer/9859348?hl=en).
+
 The workflow can also upload the APK to BrowserStack for a PR carrying the `browserstack` label. That testing step is not a Play Store submission.
 
 </details>
