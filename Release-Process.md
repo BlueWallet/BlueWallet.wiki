@@ -344,12 +344,12 @@ Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag w
 
 #### Release assets and sample filenames
 
-Attach the files applicable to the release. These examples come from previous BlueWallet releases; replace the version and build number with those of the actual artifacts.
+Use [BlueWallet v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2) as the example of a complete GitHub release: it is the most recent release found with both an APK and a DMG and their detached signatures. Its release page also shows the versioned title, change list, contributor credits, and full changelog link. For a new release, use the actual version and filenames of the artifacts being published.
 
 | File | Example name |
 | --- | --- |
-| Android APK from the `master` Release workflow | `BlueWallet-8.0.4-1793805164.apk` |
-| Detached PGP signature for the APK | `BlueWallet-8.0.4-1793805164.apk.sig` |
+| Android APK from the `master` Release workflow | `BlueWallet-8.0.2.apk` |
+| Detached PGP signature for the APK | `BlueWallet-8.0.2.apk.sig` |
 | Mac Catalyst DMG, when available | `BlueWallet.8.0.2.dmg` |
 | Detached PGP signature for the DMG | `BlueWallet.8.0.2.dmg.sig` |
 
