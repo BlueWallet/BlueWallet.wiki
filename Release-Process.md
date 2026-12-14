@@ -188,6 +188,12 @@ To build a pull request:
 3. Check **iOS Build** and **iOS TestFlight** for iOS, or **macOS Catalyst** for Catalyst. The workflow posts a PR comment when the respective build has finished processing in TestFlight.
 4. Check the version and build number against the workflow run. A PR build is not the production release build; select a build generated from the intended `master` commit for submission.
 
+**Where to find Actions:** Select the **Actions** tab on the repository page, then choose the Release workflow. The example image shows GitHub’s documentation repository.
+
+![GitHub repository navigation with the Actions tab highlighted](https://docs.github.com/assets/cb-12958/images/help/repository/actions-tab-global-nav-update.png)
+
+*Screenshot: [GitHub Actions documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts). The repository and workflow names in your view will differ.*
+
 A push to `master` also triggers the workflow and TestFlight uploads. To start a new run manually, choose **Actions → Release → Run workflow**. The workflow also builds Android and, for eligible events, Catalyst. Build numbers are allocated automatically.
 
 🖥️ **Catalyst-specific:** The workflow tests the Share extension, builds an Apple-silicon Catalyst archive, packages the signed app as a `.pkg`, and uploads it to TestFlight. The build also creates a DMG, but the TestFlight upload uses the signed package.
@@ -297,6 +303,22 @@ The TestFlight build information may include a commit message. Use it as a usefu
 3. Choose the build with the exact version and build number verified in the previous section. Select the iOS build for an iOS submission or the Catalyst/macOS build for a macOS submission, then confirm the selection.
 4. Check the version page again to ensure the intended build is attached. Complete any required App Store information, choose the release option, and submit for Apple review.
 
+**App Store Connect visual guide:** These are Apple’s example screens; the app name, version, and build numbers shown in BlueWallet will differ.
+
+1. Find the **Build** section and choose **Add Build**:
+
+   ![Apple example showing the Build section and Add Build button](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/images/manage-builds-add-build_2x.png)
+
+2. Select the verified build and choose **Done**:
+
+   ![Apple example showing the Add Build selection dialog](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/images/manage-builds-select-build_2x.png)
+
+3. Confirm the selected version and build appear in the Build section, then save:
+
+   ![Apple example showing the selected build details](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/images/manage-builds-add-build-done_2x.png)
+
+*Screenshots: [Apple’s guide to choosing a build](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/).*
+
 If the intended build is not offered, check that TestFlight processing has completed and that the selected App Store version and platform match the build. Resolve any App Store Connect requirements shown before continuing. Do not substitute an unverified PR or branch build.
 
 #### Monitor the submission
@@ -368,6 +390,12 @@ Each `.sig` must match its corresponding final file. APK naming has varied betwe
 4. On the run's summary page, find **Artifacts** and download **signed-apk**. Extract the downloaded archive to obtain the APK. Check its filename and build number against the workflow run. The workflow has already signed the APK for Android installation.
 5. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
 6. Create a separate PGP signature for the downloaded APK using the macOS instructions below; sign any other finalized release files as applicable. Keep the APK unchanged after creating its signature, and upload both the APK and its `.sig` to the GitHub release.
+
+**Where to download the APK:** On the selected run’s summary page, find **Artifacts** and select `signed-apk`. The example below shows a differently named artifact.
+
+![GitHub documentation example of the Artifacts section on a workflow run](https://docs.github.com/assets/cb-13990/images/help/repository/artifact-drop-down-updated.png)
+
+*Screenshot: [GitHub’s artifact download guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).*
 
 #### Sign release files with PGP on a Mac
 
@@ -445,6 +473,14 @@ Replace `vX.Y.Z` and `RELEASE_COMMIT_SHA` with the actual release version and co
 3. Select **Generate release notes**. Choose the appropriate previous release tag and review the generated **What’s Changed**, contributor section, and full changelog link. Edit as needed to accurately describe the changes since that tag.
 4. Attach the verified APK and its `.sig`, and the verified DMG and its `.sig` if a DMG is being distributed. Check filenames, versions, signatures, and that each file corresponds to the intended release.
 5. Save a draft if anything still needs review. When ready, confirm whether this is a regular release or a prerelease, choose the appropriate setting, and publish.
+
+**GitHub release screen examples:** These show the Releases link and the previous-tag selector used when preparing notes.
+
+![GitHub repository page with the Releases link highlighted](https://docs.github.com/assets/cb-90524/images/help/releases/release-link.png)
+
+![GitHub new release form with the previous tag selector highlighted](https://docs.github.com/assets/cb-37212/images/help/releases/releases-tag-previous-release.png)
+
+*Screenshots: [GitHub’s release management guide](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).*
 
 #### 4. Verify after publishing
 
