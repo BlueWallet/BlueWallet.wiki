@@ -376,6 +376,18 @@ Create a GitHub release for the verified release commit, with release notes and 
 <details>
 <summary><strong>📦 Create and publish a GitHub release</strong></summary>
 
+#### Signed release: quick walkthrough
+
+A signed GitHub release has two separate parts: a **signed Git tag** identifying the release commit, and **detached PGP signatures** for the downloadable files. Signing the tag does not sign the APK or DMG.
+
+1. After approval, open the most recent `master` [Release workflow run](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml). Confirm its commit and version match the release and its Android job succeeded. Download and extract the `signed-apk` artifact. Include the finalized DMG too if the release has one.
+2. On the signing Mac, use the authorized BlueWallet private PGP key to create a detached `.sig` for the APK and, if applicable, the DMG. Verify each signature and the signer fingerprint. The Terminal and graphical instructions below show both options.
+3. Create and push a signed `vX.Y.Z` tag pointing to the verified release commit, using the signed-tag commands below.
+4. In GitHub, choose **Releases → Draft a new release**, select that tag, use `vX.Y.Z` as the title, and generate and review the notes.
+5. Attach the APK and its `.sig`, plus the DMG and its `.sig` if applicable. Publish when ready, then download the files and verify the signatures again.
+
+For a complete example, see [BlueWallet v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2). The detailed instructions below explain each part.
+
 #### What previous releases look like
 
 Recent examples include [v8.0.4](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.4) and [v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2). They use a versioned release title, a **What’s Changed** list of pull requests, contributor credits where applicable, and a **Full Changelog** comparison link. Both include an Android APK and a detached `.sig` file; v8.0.2 also includes a DMG and its `.sig`. Assets vary by release. GitHub additionally provides source archives for the tag.
