@@ -342,6 +342,19 @@ Recent examples include [v8.0.4](https://github.com/BlueWallet/BlueWallet/releas
 
 Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag when generating notes: historical tags are not all named consistently (for example, `8.0.1` has no `v` prefix).
 
+#### Release assets and sample filenames
+
+Attach the files applicable to the release. These examples come from previous BlueWallet releases; replace the version and build number with those of the actual artifacts.
+
+| File | Example name |
+| --- | --- |
+| Android APK from the `master` Release workflow | `BlueWallet-8.0.4-1793805164.apk` |
+| Detached PGP signature for the APK | `BlueWallet-8.0.4-1793805164.apk.sig` |
+| Mac Catalyst DMG, when available | `BlueWallet.8.0.2.dmg` |
+| Detached PGP signature for the DMG | `BlueWallet.8.0.2.dmg.sig` |
+
+Each `.sig` must match its corresponding final file. APK naming has varied between releases; retain the actual downloaded artifact name. For Homebrew, the current cask expects the DMG pattern `BlueWallet.X.Y.Z.dmg`. GitHub also provides source archives for the release tag automatically; they do not need to be uploaded.
+
 #### 1. Confirm the release commit and assets
 
 1. Once Apple approves the release, identify its version and exact release commit on `master`.
