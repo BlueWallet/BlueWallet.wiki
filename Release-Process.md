@@ -1,6 +1,6 @@
 # Release process
 
-A guide to building, testing, and submitting BlueWallet for **iOS**, **Mac Catalyst**, and **Android**.
+A guide to building and submitting BlueWallet for **iOS**, **Mac Catalyst**, and **Android**.
 
 [▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Basic overview](#-basic-overview) · [Apple guide](#-apple-release-guide) · [Google Play](#-google-play) · [GitHub release](#-github-release) · [Homebrew](#-homebrew-for-mac) · [After publication](#-after-publication)
 
@@ -26,7 +26,7 @@ flowchart TD
   Artifact --> IOSTF["Fastlane: upload IPA and wait for TestFlight processing"]
   Catalyst --> MacBuild["Fastlane: install pods, set build number, sign and archive Catalyst app"]
   MacBuild --> MacTF["Fastlane: verify signatures, package PKG, upload and wait for TestFlight"]
-  IOSTF --> Review["App Store Connect: select tested build and submit for review"]
+  IOSTF --> Review["App Store Connect: select build and submit for review"]
   MacTF --> Review
 ```
 
@@ -63,21 +63,20 @@ For eligible events, the Release workflow calls the reusable [Mac Catalyst workf
 | Package and upload | `ios upload_catalyst_to_testflight` | Verifies the signed app and extensions, creates a signed `.pkg`, uploads it, and waits for TestFlight processing. |
 | Clean up | GitHub Actions removes the API key file and deletes the keychain | Removes temporary credentials; build logs are uploaded separately. |
 
-The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Both Apple paths stop at TestFlight; selecting the tested build and submitting it for review remain App Store Connect steps. The signing-assets and release-notes lanes described on this page are run separately; the Release workflow does not invoke them.
+The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Both Apple paths stop at TestFlight; selecting the build and submitting it for review remain App Store Connect steps. The signing-assets and release-notes lanes described on this page are run separately; the Release workflow does not invoke them.
 
 </details>
 
 ## 🧭 Basic overview
 
-Start here when the release is ready to test. The detailed guides below explain each step.
+Start here when the release is ready to submit. The detailed guides below explain each step.
 
 1. **Find the build in TestFlight.** Open BlueWallet in App Store Connect and find the iOS or Mac build you want to release. If it is not there yet, check the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) and wait for its TestFlight job to finish.
 2. **Make sure it came from `master`.** In GitHub Actions, find the successful Release run for the intended `master` commit. Match the version and build number to the build in TestFlight. Do not release a pull request build.
-3. **Test that exact build.** Install it through TestFlight on an iPhone or iPad for iOS, or on a Mac for Catalyst. Check that the app and the features in the release work as expected.
-4. **Update the release notes.** Add the customer-facing “What’s New” text for the correct version and platform, then check it in App Store Connect. The release-notes guide below explains how to use Fastlane.
-5. **Submit the tested build.** In App Store Connect, open the correct iOS or macOS version, select the verified build, complete the required information, and submit it for Apple review. Wait for approval and release it according to the selected release option.
-6. **Publish the GitHub release.** Tag the tested release commit, prepare the release notes, and attach the applicable verified files and signatures. If distributing a Mac DMG through Homebrew, publish the DMG and follow the Homebrew update guide below.
-7. **After publication, bump the version.** Prepare a pull request that updates the app version for the next release. Do this after tagging the commit used for the release.
+3. **Update the release notes.** Add the customer-facing “What’s New” text for the correct version and platform, then check it in App Store Connect. The release-notes guide below explains how to use Fastlane.
+4. **Submit the build.** In App Store Connect, open the correct iOS or macOS version, select the verified build, complete the required information, and submit it for Apple review. Wait for approval and release it according to the selected release option.
+5. **Publish the GitHub release.** Tag the release commit, prepare the release notes, and attach the applicable verified files and signatures. If distributing a Mac DMG through Homebrew, publish the DMG and follow the Homebrew update guide below.
+6. **After publication, bump the version.** Prepare a pull request that updates the app version for the next release. Do this after tagging the commit used for the release.
 
 > [!NOTE]
 > An existing TestFlight build is already signed. You only need to refresh Apple signing assets if a new build requires missing or expired assets. The Google Play process is covered separately below.
@@ -85,7 +84,7 @@ Start here when the release is ready to test. The detailed guides below explain 
 ## 🍎 Apple release guide
 
 > [!IMPORTANT]
-> **Submit a tested build from the intended `master` commit.** Match its version and build number to a successful `master` workflow run. PR and branch builds can also appear in TestFlight.
+> **Submit a build from the intended `master` commit.** Match its version and build number to a successful `master` workflow run. PR and branch builds can also appear in TestFlight.
 
 Open each guide as needed. 🔴 **Mandatory** steps are required for the release; ⚪ **If needed** applies only when the situation calls for it. Catalyst-specific instructions are marked within the guides.
 
@@ -94,7 +93,6 @@ Open each guide as needed. 🔴 **Mandatory** steps are required for the release
 
 - Access to the BlueWallet repository and its GitHub Actions workflows.
 - Access to BlueWallet in App Store Connect, with permission to manage builds and submit releases.
-- A device for testing: an iPhone or iPad for iOS, or a Mac for Catalyst.
 - For the local Fastlane commands: a Mac with the repository checked out, Ruby 3.4.13, Bundler, and App Store Connect credentials.
 
 From the repository root, install the Ruby dependencies:
@@ -111,7 +109,6 @@ bundle install
 1. Review the changes and decide which commit and version to release.
 2. Check the marketing version in `ios/BlueWallet.xcodeproj` and the version in `package.json`. Keep them aligned with the intended release: the workflow reads the Xcode marketing version, while the release-notes lane uses `package.json` if it needs to create a version in App Store Connect.
 3. Prepare customer-facing release notes. The lane can use `release-notes.txt`, `fastlane/metadata/ios/en-US/release_notes.txt`, clipboard content, or manually entered text.
-4. For Catalyst, check macOS-specific behavior, including the Share extension and widget.
 
 </details>
 
@@ -174,19 +171,19 @@ After a successful update, start a new **Release** workflow run for the intended
 </details>
 
 <details>
-<summary><strong>3️⃣ 🔴 Build and test · Mandatory</strong></summary>
+<summary><strong>3️⃣ 🔴 Find the release build · Mandatory</strong></summary>
 
 > [!IMPORTANT]
-> **Mandatory:** Test the exact build you intend to submit. Creating a new build is optional if the intended build is already available in TestFlight.
+> **Mandatory:** Identify the build from the intended `master` commit. Creating a new build is optional if it is already available in TestFlight.
 
-If the intended build is already available in TestFlight, install and test it, then continue to release notes.
+If the intended `master` build is already available in TestFlight, confirm its version and build number, then continue to release notes.
 
 To build a pull request:
 
 1. Add the `testflight` label to the PR. If the label is already present, push a commit or remove and re-add the label to trigger an eligible run.
 2. Open the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) run in GitHub Actions.
 3. Check **iOS Build** and **iOS TestFlight** for iOS, or **macOS Catalyst** for Catalyst. The workflow posts a PR comment when the respective build has finished processing in TestFlight.
-4. Install the build through TestFlight on the appropriate device. Check its version and build number against the workflow run, then test the release candidate.
+4. Check the version and build number against the workflow run. A PR build is not the production release build; select a build generated from the intended `master` commit for submission.
 
 A push to `master` also triggers the workflow and TestFlight uploads. To start a new run manually, choose **Actions → Release → Run workflow**. The workflow also builds Android and, for eligible events, Catalyst. Build numbers are allocated automatically.
 
@@ -273,7 +270,7 @@ The lane updates notes; it does not select a build or submit the app for review.
 <summary><strong>5️⃣ 🔴 Select the master build and submit · Mandatory</strong></summary>
 
 > [!IMPORTANT]
-> **Mandatory:** Select a tested build generated from the intended commit on `master`. Pull request and other branch builds can also appear in TestFlight; a matching version number or a recent upload does not prove that a build came from `master`.
+> **Mandatory:** Select a build generated from the intended commit on `master`. Pull request and other branch builds can also appear in TestFlight; a matching version number or a recent upload does not prove that a build came from `master`.
 
 #### Identify and verify the master build
 
@@ -281,7 +278,7 @@ The lane updates notes; it does not select a build or submit the app for review.
 2. Open the run and verify the source branch and commit SHA in the run details. Compare the SHA with the intended commit on `master`. Do not use a PR run or a run from another branch as the production build.
 3. Check that the relevant upload job succeeded: **iOS TestFlight** for iOS, or **macOS Catalyst** for Catalyst. The job waits for TestFlight processing before reporting success.
 4. Record the app version and Apple build number from the workflow logs or outputs. For Catalyst, inspect the reusable workflow's **Build + Upload** job and its **Set shared Apple build number** step. For iOS, check the **iOS Build** job's marketing-version and build-number steps. Use the build number to distinguish this build from PR builds with the same version.
-5. In App Store Connect, open BlueWallet → **TestFlight**, select the appropriate platform, and find that version and build number. Confirm processing completed and test that exact build on the appropriate device. If the build or its source cannot be matched confidently to the `master` run, investigate or generate a new build from `master` before proceeding.
+5. In App Store Connect, open BlueWallet → **TestFlight**, select the appropriate platform, and find that version and build number. Confirm processing completed. If the build or its source cannot be matched confidently to the `master` run, investigate or generate a new build from `master` before proceeding.
 
 The TestFlight build information may include a commit message. Use it as a useful cross-check, but verify the source in the GitHub Actions run; do not rely on the message alone to establish the branch.
 
@@ -296,7 +293,7 @@ If the intended build is not offered, check that TestFlight processing has compl
 
 #### Monitor the submission
 
-Monitor the submission in App Store Connect. If Apple requests changes or rejects it, resolve the issue and repeat the relevant build, testing, notes, or submission steps. If a new build is required, verify that it comes from the intended `master` commit before selecting it. Release the approved version according to the option selected in App Store Connect.
+Monitor the submission in App Store Connect. If Apple requests changes or rejects it, resolve the issue and repeat the relevant build, notes, or submission steps. If a new build is required, verify that it comes from the intended `master` commit before selecting it. Release the approved version according to the option selected in App Store Connect.
 
 The GitHub workflow uploads builds to TestFlight; it does not select a build or submit it for App Store review.
 
@@ -341,8 +338,8 @@ Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag w
 
 #### 1. Confirm the release commit and assets
 
-1. Verify the version and the exact tested release commit on `master`. Use the release commit, not a later post-release version-bump commit. Confirm that the relevant store releases and testing are complete according to the release plan.
-2. In the corresponding **Release** workflow run, download the **signed-apk** artifact if the Android APK will be included. Verify its version, build number, and source commit against that run and test the artifact.
+1. Verify the version and the exact release commit on `master`. Use the release commit, not a later post-release version-bump commit. Confirm the relevant store releases are complete according to the release plan.
+2. In the corresponding **Release** workflow run, download the **signed-apk** artifact if the Android APK will be included. Verify its version, build number, and source commit against that run.
 3. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
 4. Sign the finalized files using the macOS instructions below. Sign the exact files that will be uploaded, after all packaging and notarization steps are complete.
 
@@ -423,7 +420,7 @@ The official [BlueWallet cask](https://github.com/Homebrew/homebrew-cask/blob/ma
 
 #### 1. Publish and verify the DMG
 
-1. Build, sign, notarize, export, and package the Mac app using the manual Catalyst DMG process in the build guide above. Test the exported app and the DMG on a supported Mac.
+1. Build, sign, notarize, export, and package the Mac app using the manual Catalyst DMG process in the build guide above. Verify that the exported app and DMG are the intended release artifacts.
 2. Attach the DMG and its detached signature to the GitHub release for the intended version. The current cask URL expects the exact filename `BlueWallet.X.Y.Z.dmg` under tag `vX.Y.Z`, for example `BlueWallet.8.0.2.dmg` under `v8.0.2`. If the naming or URL changes, the cask itself must be updated accordingly.
 3. Download the published DMG and verify it is the intended signed, notarized artifact. Verify its detached signature using the [BlueWallet PGP public key](https://bluewallet.io/pgp/) and the project's trusted signing-key fingerprint. Calculate its SHA-256:
 
@@ -464,7 +461,7 @@ brew info --cask bluewallet
 brew upgrade --cask bluewallet
 ```
 
-On a test Mac without an existing Homebrew installation of BlueWallet, use `brew install --cask bluewallet` instead of `brew upgrade`. Check the reported version, launch the installed app, and verify it works. Avoid uninstalling or using `brew zap` as part of routine verification; the cask's zap configuration includes BlueWallet data directories.
+On a Mac without an existing Homebrew installation of BlueWallet, use `brew install --cask bluewallet` instead of `brew upgrade`. Check the reported version, launch the installed app, and verify it works. Avoid uninstalling or using `brew zap` as part of routine verification; the cask's zap configuration includes BlueWallet data directories.
 
 </details>
 
