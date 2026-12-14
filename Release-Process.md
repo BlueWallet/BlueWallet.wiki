@@ -72,7 +72,7 @@ The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Bot
 Start here when the release is ready to submit. The detailed guides below explain each step.
 
 1. **Find the build in TestFlight.** Open BlueWallet in App Store Connect and find the iOS or Mac build you want to release. If it is not there yet, check the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) and wait for its TestFlight job to finish.
-2. **Make sure it came from `master`.** In GitHub Actions, find the successful Release run for the intended `master` commit. Match the version and build number to the build in TestFlight. Do not release a pull request build.
+2. **Make sure it came from `master`.** In GitHub Actions, find the successful Release run for the intended `master` commit. Match the version and build number to the build in TestFlight. When releasing both iOS and Mac Catalyst, select the same Apple build number for both. Do not release a pull request build.
 3. **Update the release notes.** Add the customer-facing “What’s New” text for the correct version and platform, then check it in App Store Connect. The release-notes guide below explains how to use Fastlane.
 4. **Submit the build.** In App Store Connect, open the correct iOS or macOS version, select the verified build, complete the required information, and submit it for Apple review. Avoid pushing commits to `master` while review is pending. Wait for approval and release it according to the selected release option.
 5. **Publish the GitHub release.** Tag the release commit, prepare the release notes, and attach the applicable verified files and signatures. If distributing a Mac DMG through Homebrew, publish the DMG and follow the Homebrew update guide below.
@@ -284,6 +284,11 @@ The lane updates notes; it does not select a build or submit the app for review.
 5. In App Store Connect, open BlueWallet → **TestFlight**, select the appropriate platform, and find that version and build number. Confirm processing completed. If the build or its source cannot be matched confidently to the `master` run, investigate or generate a new build from `master` before proceeding.
 
 The TestFlight build information may include a commit message. Use it as a useful cross-check, but verify the source in the GitHub Actions run; do not rely on the message alone to establish the branch.
+
+> [!IMPORTANT]
+> **Keep the Apple build numbers consistent.** When submitting both iOS and Mac Catalyst, select builds with the same Apple build number from the same successful `master` Release run. Verify each platform's version, build number, and source before submitting. If they do not match, resolve the discrepancy or generate a new shared release run rather than selecting unrelated builds.
+>
+> Android uses a related but different numeric build number: the workflow sets the Apple build number to the shared Android build number **plus `6800000000000`**. Match Android to the same Release run and source commit using that mapping; do not expect its number to be identical to the Apple number.
 
 #### Select the build for review
 
