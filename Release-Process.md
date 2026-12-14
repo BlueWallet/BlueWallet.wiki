@@ -2,7 +2,7 @@
 
 A guide to building, testing, and submitting BlueWallet for **iOS**, **Mac Catalyst**, and **Android**.
 
-[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Apple checklist](#-apple-release-checklist) · [GitHub release](#-github-release) · [Homebrew](#-homebrew-mac) · [Google Play](#-google-play)
+[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Basic overview](#-basic-overview) · [Apple checklist](#-apple-release-checklist) · [GitHub release](#-github-release) · [Homebrew](#-homebrew-mac) · [Google Play](#-google-play)
 
 > [!NOTE]
 > The workflow prepares builds; store submissions are completed separately in App Store Connect or Google Play Console.
@@ -66,6 +66,21 @@ For eligible events, the Release workflow calls the reusable [Mac Catalyst workf
 The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Both Apple paths stop at TestFlight; selecting the tested build and submitting it for review remain App Store Connect steps. The signing-assets and release-notes lanes described on this page are run separately; the Release workflow does not invoke them.
 
 </details>
+
+## 🧭 Basic overview
+
+Start here when the release is ready to test. The detailed guides below explain each step.
+
+1. **Find the build in TestFlight.** Open BlueWallet in App Store Connect and find the iOS or Mac build you want to release. If it is not there yet, check the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) and wait for its TestFlight job to finish.
+2. **Make sure it came from `master`.** In GitHub Actions, find the successful Release run for the intended `master` commit. Match the version and build number to the build in TestFlight. Do not release a pull request build.
+3. **Test that exact build.** Install it through TestFlight on an iPhone or iPad for iOS, or on a Mac for Catalyst. Check that the app and the features in the release work as expected.
+4. **Update the release notes.** Add the customer-facing “What’s New” text for the correct version and platform, then check it in App Store Connect. The release-notes guide below explains how to use Fastlane.
+5. **Submit the tested build.** In App Store Connect, open the correct iOS or macOS version, select the verified build, complete the required information, and submit it for Apple review. Wait for approval and release it according to the selected release option.
+6. **Publish the GitHub release.** Tag the tested release commit, prepare the release notes, and attach the applicable verified files and signatures. If distributing a Mac DMG through Homebrew, publish the DMG and follow the Homebrew update guide below.
+7. **After publication, bump the version.** Prepare a pull request that updates the app version for the next release. Do this after tagging the commit used for the release.
+
+> [!NOTE]
+> An existing TestFlight build is already signed. You only need to refresh Apple signing assets if a new build requires missing or expired assets. The Google Play process is covered separately below.
 
 ## 🍎 Apple release checklist
 
