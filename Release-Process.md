@@ -69,24 +69,30 @@ The DMG is a build output, but the TestFlight upload uses the signed `.pkg`. Bot
 
 ## 🧭 Basic overview
 
-Start here when the release is ready to submit. The detailed guides below explain each step.
+1. **Find the build in TestFlight.** Open BlueWallet in App Store Connect and check that the build has finished processing. If you need a new build, follow the [Apple release guide](#-apple-release-guide).
+2. **Confirm the build came from `master`.** Fill in the [release record](#release-record) using the successful workflow run for the intended commit. If releasing both iOS and Mac Catalyst, select the same Apple build number on both.
+3. **Update “What’s New” and submit for review.** Open the Apple release guide for the release notes and submission steps. Avoid pushing to `master` while Apple reviews the release.
+4. **Publish through the channels in scope.** Follow the [Google Play](#-google-play) instructions for Android and the [GitHub release](#-github-release) guide for signed downloads. If you’re publishing a Mac DMG for Homebrew, follow the [Homebrew guide](#-homebrew-for-mac) after uploading it to GitHub.
+5. **Bump the app version.** After publication and tagging the release commit, [prepare the next version](#-after-publication).
 
-1. **Find the build in TestFlight.** Open BlueWallet in App Store Connect and find the iOS or Mac build you want to release. If it is not there yet, check the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) and wait for its TestFlight job to finish.
-2. **Make sure it came from `master`.** In GitHub Actions, find the successful Release run for the intended `master` commit. Match the version and build number to the build in TestFlight. When releasing both iOS and Mac Catalyst, select the same Apple build number for both. Do not release a pull request build.
-3. **Update the release notes.** Add the customer-facing “What’s New” text for the correct version and platform, then check it in App Store Connect. The release-notes guide below explains how to use Fastlane.
-4. **Submit the build.** In App Store Connect, open the correct iOS or macOS version, select the verified build, complete the required information, and submit it for Apple review. Avoid pushing commits to `master` while review is pending. Wait for approval and release it according to the selected release option.
-5. **Publish the GitHub release.** Tag the release commit, prepare the release notes, and attach the applicable verified files and signatures. If distributing a Mac DMG through Homebrew, publish the DMG and follow the Homebrew update guide below.
-6. **After publication, bump the version.** Prepare a pull request that updates the app version for the next release. Do this after tagging the commit used for the release.
+### Release record
 
-> [!NOTE]
-> An existing TestFlight build is already signed. You only need to refresh Apple signing assets if a new build requires missing or expired assets. The Google Play process is covered separately below.
+Fill this in once per release. Use it when selecting App Store builds, downloading the Android APK, and tagging the GitHub release.
+
+| Field | What to record |
+| --- | --- |
+| App version | The version being released, such as `X.Y.Z` |
+| Release commit | The full SHA of the intended commit on `master` |
+| GitHub Actions run | The URL of the successful Release run for that commit |
+| Apple build number | The number shown in TestFlight. Use the same number for iOS and Catalyst when releasing both. |
+| Android build number | The Android build number from the same Release run. It uses a different numeric format from Apple. |
 
 ## 🍎 Apple release guide
 
 > [!IMPORTANT]
 > **Submit a build from the intended `master` commit.** Match its version and build number to a successful `master` workflow run. PR and branch builds can also appear in TestFlight.
 
-Open each guide as needed. 🔴 **Mandatory** steps are required for the release; ⚪ **If needed** applies only when the situation calls for it. Catalyst-specific instructions are marked within the guides.
+For an existing TestFlight build, open steps 3–5. If you need a new build, start with preparation and refresh signing assets only if they are missing or expired.
 
 <details>
 <summary><strong>📋 Before you begin · Access and tools</strong></summary>
@@ -296,7 +302,7 @@ The lane updates notes; it does not select a build or submit the app for review.
 2. Open the run and verify the source branch and commit SHA in the run details. Compare the SHA with the intended commit on `master`. Do not use a PR run or a run from another branch as the production build.
 3. Check that the relevant upload job succeeded: **iOS TestFlight** for iOS, or **macOS Catalyst** for Catalyst. The job waits for TestFlight processing before reporting success.
 4. Record the app version and Apple build number from the workflow logs or outputs. For Catalyst, inspect the reusable workflow's **Build + Upload** job and its **Set shared Apple build number** step. For iOS, check the **iOS Build** job's marketing-version and build-number steps. Use the build number to distinguish this build from PR builds with the same version.
-5. In App Store Connect, open BlueWallet → **TestFlight**, select the appropriate platform, and find that version and build number. Confirm processing completed. If the build or its source cannot be matched confidently to the `master` run, investigate or generate a new build from `master` before proceeding.
+5. Record the commit, workflow run URL, and build numbers in the [release record](#release-record). Then open BlueWallet → **TestFlight** in App Store Connect and confirm that the matching build has finished processing for each platform you’re releasing. If the build or its source cannot be matched confidently to the `master` run, investigate or generate a new build from `master` before proceeding.
 
 The TestFlight build information may include a commit message. Use it as a useful cross-check, but verify the source in the GitHub Actions run; do not rely on the message alone to establish the branch.
 
@@ -358,8 +364,9 @@ The GitHub workflow uploads builds to TestFlight; it does not select a build or 
 The repository’s Release workflow builds and signs an Android APK. It does not document or automate publishing to Google Play.
 
 1. Open the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) run for the intended commit and check the **Android** job.
-2. Download the **signed-apk** artifact and verify its version, build number, and behavior on an Android device.
-3. Follow the team’s Google Play Console release procedure for the intended track and verify that the artifact and store requirements are appropriate before submitting.
+2. Verify the Android version and build number against the [release record](#release-record). GitHub Actions publishes the build as the **signed-apk** artifact.
+3. In Play Console, open BlueWallet and select the intended track. Create or edit the release, add the Android artifact accepted for that track, and enter the release notes. The repo’s APK build alone does not establish which upload format or track the team uses in Play Console.
+4. Review the release and follow Play Console’s prompts to submit it for review or roll it out. [Google Play’s release and rollout guide](https://support.google.com/googleplay/android-developer/answer/9859348?hl=en)
 
 #### Google Play release notes
 
@@ -376,27 +383,9 @@ Create a GitHub release for the verified release commit, with release notes and 
 <details>
 <summary><strong>📦 Create and publish a GitHub release</strong></summary>
 
-#### Signed release: quick walkthrough
+#### Example signed release
 
-A signed GitHub release has two separate parts: a **signed Git tag** identifying the release commit, and **detached PGP signatures** for the downloadable files. Signing the tag does not sign the APK or DMG.
-
-1. After approval, open the most recent `master` [Release workflow run](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml). Confirm its commit and version match the release and its Android job succeeded. Download and extract the `signed-apk` artifact. Include the finalized DMG too if the release has one.
-2. On the signing Mac, use the authorized BlueWallet private PGP key to create a detached `.sig` for the APK and, if applicable, the DMG. Verify each signature and the signer fingerprint. The Terminal and graphical instructions below show both options.
-3. Create and push a signed `vX.Y.Z` tag pointing to the verified release commit, using the signed-tag commands below.
-4. In GitHub, choose **Releases → Draft a new release**, select that tag, use `vX.Y.Z` as the title, and generate and review the notes.
-5. Attach the APK and its `.sig`, plus the DMG and its `.sig` if applicable. Publish when ready, then download the files and verify the signatures again.
-
-For a complete example, see [BlueWallet v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2). The detailed instructions below explain each part.
-
-#### What previous releases look like
-
-Recent examples include [v8.0.4](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.4) and [v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2). They use a versioned release title, a **What’s Changed** list of pull requests, contributor credits where applicable, and a **Full Changelog** comparison link. Both include an Android APK and a detached `.sig` file; v8.0.2 also includes a DMG and its `.sig`. Assets vary by release. GitHub additionally provides source archives for the tag.
-
-Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag when generating notes: historical tags are not all named consistently (for example, `8.0.1` has no `v` prefix).
-
-#### Release assets and sample filenames
-
-Use [BlueWallet v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2) as the example of a complete GitHub release: it is the most recent release found with both an APK and a DMG and their detached signatures. Its release page also shows the versioned title, change list, contributor credits, and full changelog link. For a new release, use the actual version and filenames of the artifacts being published.
+Use **v8.0.2** as the example for the walkthrough below. Its release page shows the versioned title, change list, contributor credits, full changelog, and all four downloadable files. [BlueWallet v8.0.2 on GitHub](https://github.com/BlueWallet/BlueWallet/releases/tag/v8.0.2)
 
 | File | Example name |
 | --- | --- |
@@ -407,14 +396,11 @@ Use [BlueWallet v8.0.2](https://github.com/BlueWallet/BlueWallet/releases/tag/v8
 
 Each `.sig` must match its corresponding final file. APK naming has varied between releases; retain the actual downloaded artifact name. For Homebrew, the current cask expects the DMG pattern `BlueWallet.X.Y.Z.dmg`. GitHub also provides source archives for the release tag automatically; they do not need to be uploaded.
 
-#### 1. Confirm the release commit and assets
+#### 1. Download the release files
 
-1. Once Apple approves the release, identify its version and exact release commit on `master`.
-2. Open [Actions → Release](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) and find the most recent run for `master`. Open the run and check its source commit and that its **Android** job succeeded.
-3. Confirm that the run's source commit and APK version are the ones intended for this release. The most recent `master` run can be from a later commit or version bump; if it does not match the release commit, do not use its APK. Locate the matching successful `master` run or resolve the discrepancy before continuing.
-4. On the run's summary page, find **Artifacts** and download **signed-apk**. Extract the downloaded archive to obtain the APK. Check its filename and build number against the workflow run. The workflow has already signed the APK for Android installation.
-5. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
-6. Create a separate PGP signature for the downloaded APK using the macOS instructions below; sign any other finalized release files as applicable. Keep the APK unchanged after creating its signature, and upload both the APK and its `.sig` to the GitHub release.
+1. Once Apple approves the release, open the workflow run from the [release record](#release-record). Start with the most recent `master` run and use it if its commit and build numbers match the record. Otherwise, use the matching run. Confirm its **Android** job succeeded.
+2. On the run summary, download **Artifacts → signed-apk** and extract the APK. Verify its version and build number using the run details. For v8.0.2 the published APK was `BlueWallet-8.0.2.apk`. Keep the actual filename for the release you’re preparing.
+3. If publishing a Mac download, use the finalized DMG from the manual Catalyst distribution instructions in the Apple guide. The v8.0.2 example was `BlueWallet.8.0.2.dmg`.
 
 **Where to download the APK:** On the selected run’s summary page, find **Artifacts** and select `signed-apk`. The example below shows a differently named artifact.
 
@@ -422,9 +408,9 @@ Each `.sig` must match its corresponding final file. APK naming has varied betwe
 
 *Screenshot: [GitHub’s artifact download guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).*
 
-#### Sign release files with PGP on a Mac
+#### 2. Sign release files with PGP on a Mac
 
-Choose either the Terminal method or the GPG Suite graphical method below. Both require access to the authorized release private key.
+Choose Terminal or Finder. Use the authorized release private key to create one detached `.sig` per finalized file, such as `BlueWallet-8.0.2.apk.sig` and `BlueWallet.8.0.2.dmg.sig`.
 
 ##### Option A: Terminal
 
@@ -478,7 +464,7 @@ This option uses [GPG Suite](https://gpgtools.org/), including GPG Keychain and 
 
 See [GPGTools’ Finder signing instructions](https://gpgtools.tenderapp.com/kb/gpg-services-faq/how-to-encrypt-and-sign-text-or-files-with-gpg-services) for the service menu.
 
-#### 2. Create the signed tag
+#### 3. Create the signed tag
 
 The repository's [contributing guide](https://github.com/BlueWallet/BlueWallet/blob/master/CONTRIBUTING.md#releases) documents signed release tags. On a checkout with the authorized signing key configured, fetch the latest commits and tags, then tag the verified release commit explicitly:
 
@@ -489,13 +475,13 @@ git tag -v vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-Replace `vX.Y.Z` and `RELEASE_COMMIT_SHA` with the actual release version and commit. Check that the tag does not already exist and points to the intended commit. Push the specific release tag; avoid moving an existing published tag.
+Replace `vX.Y.Z` and `RELEASE_COMMIT_SHA` with the version and full commit SHA from the release record. The tag identifies the source commit, and each detached PGP signature covers the bytes of its matching download. Check that the tag does not already exist and points to the intended commit. Push the specific release tag; avoid moving an existing published tag.
 
-#### 3. Draft the release on GitHub
+#### 4. Draft and publish the release on GitHub
 
 1. Open [BlueWallet releases](https://github.com/BlueWallet/BlueWallet/releases) and choose **Draft a new release**.
 2. Select the signed tag created above and confirm it points to the verified release commit. Set the title to the version, such as `vX.Y.Z`.
-3. Select **Generate release notes**. Choose the appropriate previous release tag and review the generated **What’s Changed**, contributor section, and full changelog link. Edit as needed to accurately describe the changes since that tag.
+3. Select **Generate release notes**. Choose the appropriate previous release tag. Check its exact spelling, since older tags such as `8.0.1` omit the `v` prefix. Review the generated **What’s Changed**, contributor section, and full changelog link. Edit as needed to accurately describe the changes since that tag.
 4. Attach the verified APK and its `.sig`, and the verified DMG and its `.sig` if a DMG is being distributed. Check filenames, versions, signatures, and that each file corresponds to the intended release.
 5. Save a draft if anything still needs review. When ready, confirm whether this is a regular release or a prerelease, choose the appropriate setting, and publish.
 
@@ -507,7 +493,7 @@ Replace `vX.Y.Z` and `RELEASE_COMMIT_SHA` with the actual release version and co
 
 *Screenshots: [GitHub’s release management guide](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).*
 
-#### 4. Verify after publishing
+#### 5. Verify after publishing
 
 Open the published release and check its tag, title, notes, comparison link, and downloadable assets. Confirm the signatures still verify against the downloaded files. Then follow the post-publication version-bump guide below. A GitHub release does not itself publish the app to the Apple or Google stores.
 
