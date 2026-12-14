@@ -212,6 +212,15 @@ The iOS IPA and build logs and the Catalyst build logs are available as workflow
 
 The `release_notes` lane updates the “What’s New” text on an App Store Connect version. It supports both iOS and Mac Catalyst.
 
+#### Example: a recent release
+
+The [App Store version history](https://apps.apple.com/us/app/bluewallet-bitcoin-wallet/id1376878040) for **BlueWallet 8.0.4** includes customer-facing notes such as:
+
+> • Richer wallet history exports and BIP-329 support.
+> • New native menus and better macOS integration.
+
+This is an excerpt, not the full release note. Use the relevant changes for the new version, in language customers can understand; check the App Store listing for the complete example.
+
 #### Start the lane
 
 On your Mac, open Terminal and change to the root of your BlueWallet checkout:
