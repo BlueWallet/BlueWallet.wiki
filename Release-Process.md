@@ -2,7 +2,7 @@
 
 A guide to building, testing, and submitting BlueWallet for **iOS**, **Mac Catalyst**, and **Android**.
 
-[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Basic overview](#-basic-overview) · [Apple checklist](#-apple-release-checklist) · [GitHub release](#-github-release) · [Homebrew](#-homebrew-mac) · [Google Play](#-google-play)
+[▶ Open Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) · [Basic overview](#-basic-overview) · [Apple guide](#-apple-release-guide) · [Google Play](#-google-play) · [GitHub release](#-github-release) · [Homebrew](#-homebrew-for-mac) · [After publication](#-after-publication)
 
 > [!NOTE]
 > The workflow prepares builds; store submissions are completed separately in App Store Connect or Google Play Console.
@@ -82,25 +82,12 @@ Start here when the release is ready to test. The detailed guides below explain 
 > [!NOTE]
 > An existing TestFlight build is already signed. You only need to refresh Apple signing assets if a new build requires missing or expired assets. The Google Play process is covered separately below.
 
-## 🍎 Apple release checklist
+## 🍎 Apple release guide
 
 > [!IMPORTANT]
-> **Ship a tested build from the intended `master` commit.** Match its version and build number to a successful `master` workflow run. PR and branch builds can also appear in TestFlight.
+> **Submit a tested build from the intended `master` commit.** Match its version and build number to a successful `master` workflow run. PR and branch builds can also appear in TestFlight.
 
-Follow the steps in order. Open the matching guide below when you need more detail.
-
-| Step | Action | Status |
-| --- | --- | --- |
-| 1 | **Prepare** the release commit, version, and notes | 🔴 Mandatory |
-| 2 | **Refresh signing assets** if a new build needs them | ⚪ If needed |
-| 3 | **Test** the exact iOS or Catalyst build to be submitted | 🔴 Mandatory |
-| 4 | **Update and verify** App Store release notes | 🔴 Mandatory |
-| 5 | **Select the verified `master` build**, submit, and monitor | 🔴 Mandatory |
-| 6 | **After publication, bump the app version** for the next release | 🔴 Mandatory |
-
-🔴 **Mandatory** means the step is required for the release. ⚪ **If needed** depends on the state of the signing assets. Catalyst-specific instructions are identified inside the guides.
-
-### 📖 Step-by-step guides
+Open each guide as needed. 🔴 **Mandatory** steps are required for the release; ⚪ **If needed** applies only when the situation calls for it. Catalyst-specific instructions are marked within the guides.
 
 <details>
 <summary><strong>📋 Before you begin · Access and tools</strong></summary>
@@ -119,7 +106,7 @@ bundle install
 </details>
 
 <details>
-<summary><strong>1️⃣ Prepare the release · Mandatory</strong></summary>
+<summary><strong>1️⃣ 🔴 Prepare the release · Mandatory</strong></summary>
 
 1. Review the changes and decide which commit and version to release.
 2. Check the marketing version in `ios/BlueWallet.xcodeproj` and the version in `package.json`. Keep them aligned with the intended release: the workflow reads the Xcode marketing version, while the release-notes lane uses `package.json` if it needs to create a version in App Store Connect.
@@ -129,7 +116,7 @@ bundle install
 </details>
 
 <details>
-<summary><strong>2️⃣ Refresh Apple signing assets · If needed</strong></summary>
+<summary><strong>2️⃣ ⚪ Refresh Apple signing assets · If needed</strong></summary>
 
 > [!NOTE]
 > **Optional:** An existing TestFlight build is already signed, so you can select it for submission without refreshing assets. Update assets when a new build needs certificates or provisioning profiles that are missing or expired.
@@ -187,7 +174,7 @@ After a successful update, start a new **Release** workflow run for the intended
 </details>
 
 <details>
-<summary><strong>3️⃣ Build and test · Mandatory</strong></summary>
+<summary><strong>3️⃣ 🔴 Build and test · Mandatory</strong></summary>
 
 > [!IMPORTANT]
 > **Mandatory:** Test the exact build you intend to submit. Creating a new build is optional if the intended build is already available in TestFlight.
@@ -212,7 +199,7 @@ The iOS IPA and build logs and the Catalyst build logs are available as workflow
 </details>
 
 <details>
-<summary><strong>4️⃣ Update release notes · Mandatory</strong></summary>
+<summary><strong>4️⃣ 🔴 Update release notes · Mandatory</strong></summary>
 
 > [!IMPORTANT]
 > **Mandatory:** Update and verify the release notes for the version you intend to submit.
@@ -283,7 +270,7 @@ The lane updates notes; it does not select a build or submit the app for review.
 </details>
 
 <details>
-<summary><strong>5️⃣ Select the master build and submit · Mandatory</strong></summary>
+<summary><strong>5️⃣ 🔴 Select the master build and submit · Mandatory</strong></summary>
 
 > [!IMPORTANT]
 > **Mandatory:** Select a tested build generated from the intended commit on `master`. Pull request and other branch builds can also appear in TestFlight; a matching version number or a recent upload does not prove that a build came from `master`.
@@ -318,22 +305,26 @@ The GitHub workflow uploads builds to TestFlight; it does not select a build or 
 
 
 
+
+
+
+## 🤖 Google Play
+
+> [!IMPORTANT]
+> **Mandatory:** Verify the Android release artifact and complete submission through the team’s Google Play Console process.
+
 <details>
-<summary><strong>6️⃣ After publication: bump the app version · Mandatory</strong></summary>
+<summary><strong>🤖 Android build and submission guide</strong></summary>
 
-After the release is **published** and its GitHub release is tagged at the intended release commit, prepare a version-bump change for the next release. Choose the next version according to the team's release plan; do not change the version of the build already submitted.
+The repository’s Release workflow builds and signs an Android APK. It does not document or automate publishing to Google Play.
 
-1. Start a branch from the latest `master` and choose the next app version.
-2. Update `version` in `package.json` and keep the root package version entries in `package-lock.json` consistent.
-3. Update the app and shipping extension targets' `MARKETING_VERSION` settings in `ios/BlueWallet.xcodeproj/project.pbxproj` for their relevant build configurations. iOS and Catalyst use this Xcode project. Review each target rather than replacing every version blindly: some test targets can have independent version settings.
-4. If the shared release version also applies to Android, update `versionName` in `android/app/build.gradle` to match. The release workflow allocates build numbers separately; a marketing-version bump does not require manually assigning the next CI build number or Android `versionCode`.
-5. Review the diff to confirm the intended version is consistent across the affected files. Open a pull request, run the applicable checks, and merge it through the usual process.
+1. Open the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) run for the intended commit and check the **Android** job.
+2. Download the **signed-apk** artifact and verify its version, build number, and behavior on an Android device.
+3. Follow the team’s Google Play Console release procedure for the intended track and verify that the artifact and store requirements are appropriate before submitting.
 
-> [!NOTE]
-> A merge or push to `master` triggers the Release workflow, which can build and upload new TestFlight builds. Check the resulting run and distinguish its new version and build number from the release that was just published.
+The workflow can also upload the APK to BrowserStack for a PR carrying the `browserstack` label. That testing step is not a Play Store submission.
 
 </details>
-
 
 ## 🏷️ GitHub release
 
@@ -384,7 +375,7 @@ Replace `vX.Y.Z` and `RELEASE_COMMIT_SHA` with the actual release version and co
 
 #### 4. Verify after publishing
 
-Open the published release and check its tag, title, notes, comparison link, and downloadable assets. Confirm the signatures still verify against the downloaded files. Then follow the post-publication version-bump guide above. A GitHub release does not itself publish the app to the Apple or Google stores.
+Open the published release and check its tag, title, notes, comparison link, and downloadable assets. Confirm the signatures still verify against the downloaded files. Then follow the post-publication version-bump guide below. A GitHub release does not itself publish the app to the Apple or Google stores.
 
 </details>
 
@@ -445,20 +436,22 @@ On a test Mac without an existing Homebrew installation of BlueWallet, use `brew
 
 </details>
 
-## 🤖 Google Play
+## 🔢 After publication
 
-> [!IMPORTANT]
-> **Mandatory:** Verify the Android release artifact and complete submission through the team’s Google Play Console process.
+Once the release is published and the GitHub release is tagged, prepare the next version.
 
 <details>
-<summary><strong>🤖 Android build and submission guide</strong></summary>
+<summary><strong>🔢 🔴 Bump the app version · Mandatory</strong></summary>
 
-The repository’s Release workflow builds and signs an Android APK. It does not document or automate publishing to Google Play.
+After the release is **published** and its GitHub release is tagged at the intended release commit, prepare a version-bump change for the next release. Choose the next version according to the team's release plan; do not change the version of the build already submitted.
 
-1. Open the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) run for the intended commit and check the **Android** job.
-2. Download the **signed-apk** artifact and verify its version, build number, and behavior on an Android device.
-3. Follow the team’s Google Play Console release procedure for the intended track and verify that the artifact and store requirements are appropriate before submitting.
+1. Start a branch from the latest `master` and choose the next app version.
+2. Update `version` in `package.json` and keep the root package version entries in `package-lock.json` consistent.
+3. Update the app and shipping extension targets' `MARKETING_VERSION` settings in `ios/BlueWallet.xcodeproj/project.pbxproj` for their relevant build configurations. iOS and Catalyst use this Xcode project. Review each target rather than replacing every version blindly: some test targets can have independent version settings.
+4. If the shared release version also applies to Android, update `versionName` in `android/app/build.gradle` to match. The release workflow allocates build numbers separately; a marketing-version bump does not require manually assigning the next CI build number or Android `versionCode`.
+5. Review the diff to confirm the intended version is consistent across the affected files. Open a pull request, run the applicable checks, and merge it through the usual process.
 
-The workflow can also upload the APK to BrowserStack for a PR carrying the `browserstack` label. That testing step is not a Play Store submission.
+> [!NOTE]
+> A merge or push to `master` triggers the Release workflow, which can build and upload new TestFlight builds. Check the resulting run and distinguish its new version and build number from the release that was just published.
 
 </details>
