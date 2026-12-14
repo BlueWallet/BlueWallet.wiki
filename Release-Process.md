@@ -297,7 +297,7 @@ If the intended build is not offered, check that TestFlight processing has compl
 #### Monitor the submission
 
 > [!IMPORTANT]
-> **Avoid pushing commits to `master` while the release is waiting for Apple review.** Keeping `master` unchanged during review makes it easier to identify the submitted release commit and avoids triggering additional Release workflow builds and TestFlight uploads. If a change is necessary, coordinate it with the release team and keep track of the exact commit and build submitted for review.
+> **Avoid pushing commits to `master` while the release is waiting for Apple review.** Keeping `master` unchanged preserves a clear link between the public source and the build submitted for review. This supports security, user trust, and attempts to reproduce the build, while avoiding extra Release workflow builds and TestFlight uploads. An unchanged branch alone does not guarantee reproducible builds: the exact source commit, build configuration, dependencies, and build environment also matter. If a change is necessary, coordinate it with the release team and keep track of the exact commit and build submitted for review.
 
 Monitor the submission in App Store Connect. If Apple requests changes or rejects it, resolve the issue and repeat the relevant build, notes, or submission steps. If a new build is required, verify that it comes from the intended `master` commit before selecting it. Release the approved version according to the option selected in App Store Connect.
 
