@@ -178,6 +178,9 @@ After a successful update, start a new **Release** workflow run for the intended
 
 If the intended `master` build is already available in TestFlight, confirm its version and build number, then continue to release notes.
 
+> [!IMPORTANT]
+> **After an Apple version is published**, a new TestFlight upload using that same release version will fail to process. Bump the app’s marketing version to the next release version before uploading another build. Increasing the build number alone is not enough. Follow the **After publication** guide below.
+
 To build a pull request:
 
 1. Add the `testflight` label to the PR. If the label is already present, push a commit or remove and re-add the label to trigger an eligible run.
@@ -472,7 +475,7 @@ Once the release is published and the GitHub release is tagged, prepare the next
 <details>
 <summary><strong>🔢 🔴 Bump the app version · Mandatory</strong></summary>
 
-After the release is **published** and its GitHub release is tagged at the intended release commit, prepare a version-bump change for the next release. Choose the next version according to the team's release plan; do not change the version of the build already submitted.
+After the release is **published** and its GitHub release is tagged at the intended release commit, prepare a version-bump change for the next release. Apple will not process new TestFlight uploads with the already-published release version, even if their build numbers are higher. Choose the next version according to the team's release plan; do not change the version of the build already submitted.
 
 1. Start a branch from the latest `master` and choose the next app version.
 2. Update `version` in `package.json` and keep the root package version entries in `package-lock.json` consistent.
