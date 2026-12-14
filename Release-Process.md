@@ -344,13 +344,45 @@ Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag w
 1. Verify the version and the exact tested release commit on `master`. Use the release commit, not a later post-release version-bump commit. Confirm that the relevant store releases and testing are complete according to the release plan.
 2. In the corresponding **Release** workflow run, download the **signed-apk** artifact if the Android APK will be included. Verify its version, build number, and source commit against that run and test the artifact.
 3. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
-4. Prepare detached signatures with the project's authorized release-signing key for each distributed binary that requires one. BlueWallet publishes its [maintainers’ PGP public key](https://bluewallet.io/pgp/); verify the signing key’s fingerprint against the project’s trusted release-signing instructions. For an OpenPGP key configured on the signing machine, an example command is:
+4. Sign the finalized files using the macOS instructions below. Sign the exact files that will be uploaded, after all packaging and notarization steps are complete.
+
+#### Sign release files with PGP on a Mac
+
+The PGP signature is a separate `.sig` file for each artifact. It is distinct from Android APK signing and Apple's app signing and notarization.
+
+1. Install GnuPG if needed and check that it is available:
 
    ```sh
-   gpg --armor --detach-sign --output BlueWallet-VERSION.apk.sig BlueWallet-VERSION.apk
+   brew install gnupg
+   gpg --version
    ```
 
-   Replace the example filenames with the actual artifact names; repeat for the DMG if applicable. Use the correct authorized key and verify each signature against the exact file before upload. The `.sig` files are separate from Android APK signing and Apple code signing/notarization.
+2. Make sure the Mac has access to the **authorized BlueWallet release private signing key**, including any required hardware token and passphrase. The [BlueWallet maintainers’ PGP page](https://bluewallet.io/pgp/) publishes a **public** key; a public key can verify signatures but cannot create them. Obtain access to the private key through the team's established process.
+3. List the signing keys available on the Mac:
+
+   ```sh
+   gpg --list-secret-keys --keyid-format LONG
+   ```
+
+   Identify the authorized signing key and verify its full fingerprint against the project's trusted key information. If the key is unavailable or you cannot establish which key is authorized, stop and resolve that before signing. Do not create a replacement key for a release without the team's authorization.
+4. In Terminal, change to the directory containing the finalized release files. Sign each file, replacing the example filenames and `SIGNING_KEY_FINGERPRINT` with the actual names and verified fingerprint:
+
+   ```sh
+   cd /path/to/release-files
+   gpg --armor --local-user SIGNING_KEY_FINGERPRINT --detach-sign --output BlueWallet-VERSION.apk.sig BlueWallet-VERSION.apk
+   gpg --armor --local-user SIGNING_KEY_FINGERPRINT --detach-sign --output BlueWallet.VERSION.dmg.sig BlueWallet.VERSION.dmg
+   ```
+
+   Run only the commands for files being distributed. GnuPG may prompt for the key's passphrase or hardware token. Each command creates a separate signature next to its artifact.
+5. Verify each signature against its matching, unchanged file:
+
+   ```sh
+   gpg --verify BlueWallet-VERSION.apk.sig BlueWallet-VERSION.apk
+   gpg --verify BlueWallet.VERSION.dmg.sig BlueWallet.VERSION.dmg
+   ```
+
+   Confirm GnuPG reports a good signature and that the **full signer fingerprint** matches the trusted, authorized release key. A good signature alone does not establish who owns a key. If verification fails or the fingerprint does not match, do not upload the files.
+6. Upload each artifact with its corresponding `.sig` in the GitHub release. After publishing, download both files and verify them again using the same `gpg --verify` command. If a file changes at any point after signing, sign and verify the final file again.
 
 #### 2. Create the signed tag
 
