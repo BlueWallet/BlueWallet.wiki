@@ -74,7 +74,7 @@ Start here when the release is ready to submit. The detailed guides below explai
 1. **Find the build in TestFlight.** Open BlueWallet in App Store Connect and find the iOS or Mac build you want to release. If it is not there yet, check the [Release workflow](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) and wait for its TestFlight job to finish.
 2. **Make sure it came from `master`.** In GitHub Actions, find the successful Release run for the intended `master` commit. Match the version and build number to the build in TestFlight. Do not release a pull request build.
 3. **Update the release notes.** Add the customer-facing “What’s New” text for the correct version and platform, then check it in App Store Connect. The release-notes guide below explains how to use Fastlane.
-4. **Submit the build.** In App Store Connect, open the correct iOS or macOS version, select the verified build, complete the required information, and submit it for Apple review. Wait for approval and release it according to the selected release option.
+4. **Submit the build.** In App Store Connect, open the correct iOS or macOS version, select the verified build, complete the required information, and submit it for Apple review. Avoid pushing commits to `master` while review is pending. Wait for approval and release it according to the selected release option.
 5. **Publish the GitHub release.** Tag the release commit, prepare the release notes, and attach the applicable verified files and signatures. If distributing a Mac DMG through Homebrew, publish the DMG and follow the Homebrew update guide below.
 6. **After publication, bump the version.** Prepare a pull request that updates the app version for the next release. Do this after tagging the commit used for the release.
 
@@ -295,6 +295,9 @@ The TestFlight build information may include a commit message. Use it as a usefu
 If the intended build is not offered, check that TestFlight processing has completed and that the selected App Store version and platform match the build. Resolve any App Store Connect requirements shown before continuing. Do not substitute an unverified PR or branch build.
 
 #### Monitor the submission
+
+> [!IMPORTANT]
+> **Avoid pushing commits to `master` while the release is waiting for Apple review.** Keeping `master` unchanged during review makes it easier to identify the submitted release commit and avoids triggering additional Release workflow builds and TestFlight uploads. If a change is necessary, coordinate it with the release team and keep track of the exact commit and build submitted for review.
 
 Monitor the submission in App Store Connect. If Apple requests changes or rejects it, resolve the issue and repeat the relevant build, notes, or submission steps. If a new build is required, verify that it comes from the intended `master` commit before selecting it. Release the approved version according to the option selected in App Store Connect.
 
