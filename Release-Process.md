@@ -371,6 +371,10 @@ Each `.sig` must match its corresponding final file. APK naming has varied betwe
 
 #### Sign release files with PGP on a Mac
 
+Choose either the Terminal method or the GPG Suite graphical method below. Both require access to the authorized release private key.
+
+##### Option A: Terminal
+
 The PGP signature is a separate `.sig` file for each artifact. It is distinct from Android APK signing and Apple's app signing and notarization.
 
 1. Install GnuPG if needed and check that it is available:
@@ -406,6 +410,20 @@ The PGP signature is a separate `.sig` file for each artifact. It is distinct fr
 
    Confirm GnuPG reports a good signature and that the **full signer fingerprint** matches the trusted, authorized release key. A good signature alone does not establish who owns a key. If verification fails or the fingerprint does not match, do not upload the files.
 6. Upload each artifact with its corresponding `.sig` in the GitHub release. After publishing, download both files and verify them again using the same `gpg --verify` command. If a file changes at any point after signing, sign and verify the final file again.
+
+
+##### Option B: GPG Suite graphical interface
+
+This option uses [GPG Suite](https://gpgtools.org/), including GPG Keychain and GPG Services. Menu wording and available signing options can vary by version.
+
+1. Install GPG Suite on the Mac and open **GPG Keychain**. Ensure the authorized BlueWallet release **private** signing key is available, together with its passphrase or hardware token. Compare its full fingerprint with the trusted project key information; the [published BlueWallet PGP key](https://bluewallet.io/pgp/) is public and cannot sign files. Do not generate a replacement release key.
+2. In Finder, locate the finalized APK or DMG. Right-click the file and choose **Services → OpenPGP: Sign File**. If the service is missing, follow [GPGTools’ service activation instructions](https://gpgtools.tenderapp.com/kb/gpg-services-faq/how-do-i-activate-gpg-services).
+3. Choose the authorized signing key if prompted. Choose a **detached** or **separate** signature if the app presents that choice, then sign and enter the passphrase or use the hardware token when requested. Repeat for each file.
+4. Confirm that each original file remains unchanged and that a separate signature file was created next to it. The expected names are the complete artifact name plus `.sig`, for example `BlueWallet-8.0.2.apk.sig` and `BlueWallet.8.0.2.dmg.sig`. If your GPG Services version does not offer or produce a separate signature, use the Terminal method above; do not upload a signed wrapper or encrypted replacement as the release artifact.
+5. With the original file and signature together in Finder, open the signature with GPG Services and review the verification result. Confirm a good signature **and** that the signer's full fingerprint matches the trusted release key. If needed, use the Terminal `gpg --verify` commands above to verify the exact file pair. GPGTools also documents [verification using GPG Services](https://gpgtools.tenderapp.com/kb/how-to/how-to-verify-the-downloaded-gpg-suite).
+6. Upload each original file alongside its matching signature. After publication, download the pair and verify it again. If a file changes after signing, create and verify a new signature for the final file.
+
+See [GPGTools’ Finder signing instructions](https://gpgtools.tenderapp.com/kb/gpg-services-faq/how-to-encrypt-and-sign-text-or-files-with-gpg-services) for the service menu.
 
 #### 2. Create the signed tag
 
