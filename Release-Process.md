@@ -344,10 +344,12 @@ Recent tags generally use the `vX.Y.Z` format. Confirm the actual previous tag w
 
 #### 1. Confirm the release commit and assets
 
-1. Verify the version and the exact release commit on `master`. Use the release commit, not a later post-release version-bump commit. Confirm the relevant store releases are complete according to the release plan.
-2. In the corresponding **Release** workflow run, download the **signed-apk** artifact if the Android APK will be included. Verify its version, build number, and source commit against that run.
-3. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
-4. Sign the finalized files using the macOS instructions below. Sign the exact files that will be uploaded, after all packaging and notarization steps are complete.
+1. Once Apple approves the release, identify its version and exact release commit on `master`.
+2. Open [Actions → Release](https://github.com/BlueWallet/BlueWallet/actions/workflows/build-ios-release-pullrequest.yml) and find the most recent run for `master`. Open the run and check its source commit and that its **Android** job succeeded.
+3. Confirm that the run's source commit and APK version are the ones intended for this release. The most recent `master` run can be from a later commit or version bump; if it does not match the release commit, do not use its APK. Locate the matching successful `master` run or resolve the discrepancy before continuing.
+4. On the run's summary page, find **Artifacts** and download **signed-apk**. Extract the downloaded archive to obtain the APK. Check its filename and build number against the workflow run. The workflow has already signed the APK for Android installation.
+5. If a Mac DMG is included, use the manually built, signed, notarized, and exported Catalyst app packaged for distribution as described in the Catalyst build guide above. The workflow's build-time DMG is not the notarized distribution artifact.
+6. Create a separate PGP signature for the downloaded APK using the macOS instructions below; sign any other finalized release files as applicable. Keep the APK unchanged after creating its signature, and upload both the APK and its `.sig` to the GitHub release.
 
 #### Sign release files with PGP on a Mac
 
